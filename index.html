@@ -964,7 +964,8 @@ function rbFull(round, kind){
 /* ==========================================================================
    📝 설문 문항 — 🔴 교수님이 주신 실제 설문지 그대로입니다
    --------------------------------------------------------------------------
-   원본: 수업자료\바이오기초설계_2026-2\바이오기초설계_사전사후_설문지_최종.docx
+   원본: 사전 = 수업자료\바이오기초설계_2026-2\바이오기초설계_사전사후_설문지_최종.docx
+         최종(post) = 교수님이 2026-12-03 주신 「바이오기초설계_최종설문지.docx」(75문항) — 워드에서 그대로 뽑아 넣음
    ⛔ 이 파일은 손으로 고치지 마십시오. 원본이 바뀌면 아래를 다시 돌립니다:
         python _build/make_survey.py     (만들기)
         python _build/check_survey.py    (원본과 한 자씩 대조)
@@ -1473,15 +1474,19 @@ var SURVEYDEF = {
   "intro": [
    "◦ 본 설문은 한 학기 동안의 학습 경험과 변화를 확인하기 위한 것입니다.",
    "◦ 정답이 없는 문항이므로, 평소 자신의 모습을 그대로 응답해 주시기 바랍니다.",
-   "◦ 응답 내용은 성적 산정에 반영되지 않으며, 통계 처리된 형태로만 활용됩니다."
+   "◦ 응답 내용은 성적 산정에 반영되지 않으며, 통계 처리된 형태로만 활용됩니다.",
+   "◦ 이 설문은 15주차 기말고사 활동입니다. 끝까지 제출해야 기말고사에 응시한 것으로 인정합니다.",
+   "◦ 응답 내용은 성적이 확정된 이후에 확인합니다.",
+   "◦ 설문 중간에 성실 응답 확인 문항이 있습니다. 확인 문항에 맞게 응답하지 않거나 모든 문항을 같은 번호로만 응답한 경우에는 제출로 인정하지 않으며 다시 응답해야 합니다.",
+   "◦ 자유 의견을 제외한 모든 문항에 응답해 주십시오. 응답 시간은 약 15분입니다."
   ],
   "outro": "설문에 응해 주셔서 감사합니다.",
   "sections": [
    {
     "t": "Ⅰ. 기본 정보",
     "notes": [],
-    "basic": true,
-    "qs": []
+    "qs": [],
+    "basic": true
    },
    {
     "t": "Ⅱ. 평소의 학습·과제 수행 습관",
@@ -1501,15 +1506,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H01"
+      "pair": "H01",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 2,
@@ -1522,15 +1527,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H02"
+      "pair": "H02",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 3,
@@ -1543,15 +1548,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H03"
+      "pair": "H03",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 4,
@@ -1564,15 +1569,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H04"
+      "pair": "H04",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 5,
@@ -1585,15 +1590,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H05"
+      "pair": "H05",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 6,
@@ -1606,15 +1611,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H06"
+      "pair": "H06",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 7,
@@ -1627,15 +1632,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H07"
+      "pair": "H07",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 8,
@@ -1648,15 +1653,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H08"
+      "pair": "H08",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 9,
@@ -1669,15 +1674,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H09"
+      "pair": "H09",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 10,
@@ -1690,15 +1695,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H10"
+      "pair": "H10",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 11,
@@ -1711,15 +1716,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H11"
+      "pair": "H11",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 12,
@@ -1732,15 +1737,15 @@ var SURVEYDEF = {
        "4",
        "5"
       ],
-      "dual": [
-       "① 현재의 나",
-       "② 수강 전의 나"
-      ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": "H12"
+      "pair": "H12",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      }
     ]
    },
@@ -1899,30 +1904,277 @@ var SURVEYDEF = {
     ]
    },
    {
-    "t": "Ⅴ. 교과목에 대한 평가",
-    "notes": [],
+    "t": "Ⅴ. 생성형 AI 활용 능력",
+    "notes": [
+     "※ 생성형 AI(ChatGPT, 제미나이, 클로드 등)를 사용하는 능력에 대한 문항입니다. 같은 문항에 두 번 응답해 주십시오.",
+     "① 현재의 나   ② 수강 전의 나 (지금 돌아보았을 때 그때는 어떠하였는지)",
+     "1=전혀 아니다   2=아니다   3=보통이다   4=그렇다   5=매우 그렇다"
+    ],
     "qs": [
      {
       "no": 20,
       "type": "5점",
-      "text": "20. 팀 활동과 동료의 피드백이 도움이 되었다",
+      "text": "20. 생성형 AI를 사용해 필요한 정보를 얻을 수 있다",
       "labels": [
-       "전혀 아니다",
-       "아니다",
-       "보통 이다",
-       "그렇다",
-       "매우 그렇다"
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
       ],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": true,
-      "pair": ""
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
      },
      {
       "no": 21,
       "type": "5점",
-      "text": "21. 교수와의 팀 상담(3·5·7·10·11주차)이 도움이 되었다",
+      "text": "21. 생성형 AI와 대화를 주고받으며 원하는 정보를 얻을 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 22,
+      "type": "5점",
+      "text": "22. 생성형 AI를 활용해 원하는 작업을 해낼 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 23,
+      "type": "5점",
+      "text": "23. 생성형 AI가 만든 정보에서 사실과 의견을 구분할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 24,
+      "type": "5점",
+      "text": "24. 생성형 AI 사용의 좋은 점과 나쁜 점을 비판적으로 이해하고 평가할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 25,
+      "type": "5점",
+      "text": "25. 생성형 AI 사용이 가져올 윤리적·사회적 영향을 비판적으로 평가할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 26,
+      "type": "5점",
+      "text": "26. 생성형 AI가 제공하는 정보를 법적·윤리적 관점에서 평가한다\n(예: 저작권 침해나 차별적 내용이 없는지 살펴본다)",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 27,
+      "type": "5점",
+      "text": "27. 생성형 AI 사용과 관련된 윤리적 책임을 이해하고 실천할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 28,
+      "type": "5점",
+      "text": "28. 생성형 AI를 사용할 때 개인정보와 정보 보안에 항상 주의한다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 29,
+      "type": "5점",
+      "text": "29. 생성형 AI를 활용해 창의적으로 문제를 해결할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 30,
+      "type": "5점",
+      "text": "30. 생성형 AI를 사용해 복잡한 문제를 해결할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     },
+     {
+      "no": 31,
+      "type": "5점",
+      "text": "31. 생성형 AI를 통해 새로운 관점에서 문제에 접근할 수 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 현재의 나",
+       "② 수강 전의 나"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Ⅵ. 수업에서 AI를 써 본 경험",
+    "notes": [
+     "※ 아래 문항을 읽고 자신의 생각과 가장 가까운 곳에 표시해 주십시오."
+    ],
+    "qs": [
+     {
+      "no": 32,
+      "type": "5점",
+      "text": "32. AI를 써서 작업 시간이 줄었다",
       "labels": [
        "전혀 아니다",
        "아니다",
@@ -1937,9 +2189,238 @@ var SURVEYDEF = {
       "pair": ""
      },
      {
-      "no": 22,
+      "no": 33,
       "type": "5점",
-      "text": "22. 전체적으로 이 교과목에 만족한다",
+      "text": "33. AI를 써서 결과물의 질이 좋아졌다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 34,
+      "type": "5점",
+      "text": "34. AI를 써서 혼자서는 못 했을 일을 할 수 있었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 35,
+      "type": "5점",
+      "text": "35. 이 문항은 성실 응답 확인용입니다. '그렇다'에 표시해 주십시오",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "check": 4
+     },
+     {
+      "no": 36,
+      "type": "5점",
+      "text": "36. 이 수업을 통해 AI를 다루는 능력이 늘었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 37,
+      "type": "5점",
+      "text": "37. AI가 준 내용을 내 말로 설명할 수 있을 만큼 이해한 뒤에 사용하였다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 38,
+      "type": "5점",
+      "text": "38. AI에 지나치게 의존하게 될까 걱정된다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 39,
+      "type": "단일",
+      "text": "이번 학기 프로젝트에서 AI의 답이 틀렸거나 사실과 다른 것을 실제로 발견한 적이 있습니까?",
+      "labels": [],
+      "opts": [
+       "있다",
+       "없다"
+      ],
+      "fills": [
+       "",
+       ""
+      ],
+      "raw": [
+       "있다",
+       "없다"
+      ],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 0,
+      "type": "서술",
+      "text": "'있다'인 경우, 어떤 내용이었고 어떻게 확인하였는지 적어 주십시오:",
+      "labels": [],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": false,
+      "pair": "",
+      "free": true,
+      "freeNo": 1
+     }
+    ]
+   },
+   {
+    "t": "Ⅶ. 교수와의 팀 상담",
+    "notes": [
+     "※ 교수와의 팀 상담(3·5·7·10·11주차)에 대한 문항입니다."
+    ],
+    "qs": [
+     {
+      "no": 40,
+      "type": "5점",
+      "text": "40. 교수와의 팀 상담이 도움이 되었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 41,
+      "type": "5점",
+      "text": "41. 교수님은 지식을 일방적으로 알려 주기보다 우리가 스스로 생각하고 문제를 해결하도록 도와주었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 42,
+      "type": "5점",
+      "text": "42. 교수님의 개입이 적어 우리 팀이 스스로 판단하고 결정해야 했다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 43,
+      "type": "5점",
+      "text": "43. 교수님과의 상담 시간은 충분하였다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 44,
+      "type": "5점",
+      "text": "44. 교수님의 피드백은 우리 팀의 문제 해결에 도움이 되었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 45,
+      "type": "5점",
+      "text": "45. 우리 팀은 상담에서 받은 의견을 다음 결과물에 실제로 반영하였다",
       "labels": [
        "전혀 아니다",
        "아니다",
@@ -1956,12 +2437,591 @@ var SURVEYDEF = {
     ]
    },
    {
-    "t": "Ⅵ. 자유 의견",
+    "t": "Ⅷ. 팀 활동",
+    "notes": [],
+    "qs": [
+     {
+      "no": 46,
+      "type": "5점",
+      "text": "46. 우리 팀은 팀원끼리 역할과 책임을 효율적으로 나누었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 47,
+      "type": "5점",
+      "text": "47. 우리 팀은 서로 믿고 친밀하게 팀 활동을 하였다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 48,
+      "type": "5점",
+      "text": "48. 우리 팀은 팀 활동 중 서로 충분히 의견을 나누었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 49,
+      "type": "5점",
+      "text": "49. 우리 팀은 각자 역할을 잘할 수 있도록 서로 협조하고 도왔다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 50,
+      "type": "5점",
+      "text": "50. 우리 팀은 팀원 사이에 일의 양이 고르게 나뉘었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 51,
+      "type": "단일",
+      "text": "학기 중 우리 팀의 구성원이 바뀌거나 빠진 적이 있습니까?",
+      "labels": [],
+      "opts": [
+       "있다",
+       "없다"
+      ],
+      "fills": [
+       "",
+       ""
+      ],
+      "raw": [
+       "있다",
+       "없다"
+      ],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 52,
+      "type": "단일",
+      "text": "수업 시간 외에 팀 프로젝트를 위해 쓴 시간은 일주일에 평균 얼마입니까?",
+      "labels": [],
+      "opts": [
+       "거의 없음",
+       "1시간 미만",
+       "1~2시간",
+       "2~4시간",
+       "4시간 이상"
+      ],
+      "fills": [
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "raw": [
+       "거의 없음",
+       "1시간 미만",
+       "1~2시간",
+       "2~4시간",
+       "4시간 이상"
+      ],
+      "req": true,
+      "pair": ""
+     }
+    ]
+   },
+   {
+    "t": "Ⅸ. 평가 방식",
+    "notes": [],
+    "qs": [
+     {
+      "no": 53,
+      "type": "5점",
+      "text": "53. 다른 팀을 평가하면서 우리 팀이 한 일을 다시 살펴보게 되었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 54,
+      "type": "5점",
+      "text": "54. 교수평가 40%와 다른 팀 평가 60%로 팀 점수를 정하는 방식은 공정하다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 55,
+      "type": "5점",
+      "text": "55. 팀원끼리 서로 평가한다는 점이 팀 활동에 책임감을 갖게 했다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 56,
+      "type": "5점",
+      "text": "56. 동료평가 때문에 수업에 더 성실하게 참여하였다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 57,
+      "type": "5점",
+      "text": "57. 동료평가 때문에 학습 과정에 더 자발적으로 참여하였다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 58,
+      "type": "5점",
+      "text": "58. 평가 방법과 기준은 미리 충분히 안내되었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 59,
+      "type": "5점",
+      "text": "59. 이 문항은 성실 응답 확인용입니다. '전혀 아니다'에 표시해 주십시오",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "check": 1
+     },
+     {
+      "no": 60,
+      "type": "5점",
+      "text": "60. 나는 노력한 만큼 정당하게 평가받았다고 생각한다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 61,
+      "type": "5점",
+      "text": "61. 팀원 평가 덕분에 참여하지 않은 팀원이 다른 팀원과 같은 점수를 받는 일이 줄었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 62,
+      "type": "5점",
+      "text": "62. 평가 과정에서 받은 피드백은 다음 활동을 개선하는 데 도움이 되었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 63,
+      "type": "5점",
+      "text": "63. 매주 해야 하는 활동과 과제의 양이 부담스러웠다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     }
+    ]
+   },
+   {
+    "t": "Ⅹ. 강의식 수업과의 비교",
+    "notes": [
+     "※ 일반적인 강의식 수업(교수가 설명하고 시험으로 평가하는 수업)과 이 수업을 비교하는 문항입니다.",
+     "각 문항에 대해 두 수업 방식에 각각 응답해 주십시오. 어느 쪽이 정답인 문항이 아닙니다.",
+     "1=전혀 아니다   2=아니다   3=보통이다   4=그렇다   5=매우 그렇다"
+    ],
+    "qs": [
+     {
+      "no": 64,
+      "type": "5점",
+      "text": "64. 학습 동기를 불러일으킨다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 강의식 수업",
+       "② 이 수업"
+      ]
+     },
+     {
+      "no": 65,
+      "type": "5점",
+      "text": "65. 스스로 찾아서 공부하게 한다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 강의식 수업",
+       "② 이 수업"
+      ]
+     },
+     {
+      "no": 66,
+      "type": "5점",
+      "text": "66. 교수와 학생 사이에 활발한 교류가 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 강의식 수업",
+       "② 이 수업"
+      ]
+     },
+     {
+      "no": 67,
+      "type": "5점",
+      "text": "67. 학생과 학생 사이에 활발한 교류가 있다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 강의식 수업",
+       "② 이 수업"
+      ]
+     },
+     {
+      "no": 68,
+      "type": "5점",
+      "text": "68. 문제를 해결하는 능력을 키우는 데 도움이 된다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 강의식 수업",
+       "② 이 수업"
+      ]
+     },
+     {
+      "no": 69,
+      "type": "5점",
+      "text": "69. 기초 지식을 폭넓게 이해하게 한다",
+      "labels": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": "",
+      "dual": [
+       "① 강의식 수업",
+       "② 이 수업"
+      ]
+     },
+     {
+      "no": 70,
+      "type": "단일",
+      "text": "같은 내용을 배운다면 어떤 방식의 수업을 듣고 싶습니까? (하나만 선택)",
+      "labels": [],
+      "opts": [
+       "강의식 수업",
+       "강의식과 프로젝트 방식을 섞은 수업",
+       "프로젝트 방식 수업"
+      ],
+      "fills": [
+       "",
+       "",
+       ""
+      ],
+      "raw": [
+       "강의식 수업",
+       "강의식과 프로젝트 방식을 섞은 수업",
+       "프로젝트 방식 수업"
+      ],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 0,
+      "type": "서술",
+      "text": "그렇게 선택한 이유:",
+      "labels": [],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": false,
+      "pair": "",
+      "free": true,
+      "freeNo": 2
+     }
+    ]
+   },
+   {
+    "t": "Ⅺ. 교과목에 대한 종합 평가",
+    "notes": [],
+    "qs": [
+     {
+      "no": 71,
+      "type": "5점",
+      "text": "71. 강의를 듣는 수업보다 프로젝트 수업에서 더 많이 배운다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 72,
+      "type": "5점",
+      "text": "72. 이 수업에서 배운 내용이 전공 분야에 어떻게 활용되는지 이해하게 되었다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 73,
+      "type": "5점",
+      "text": "73. 이 수업 경험은 다음 학기 바이오응용설계(실험 프로젝트)에 도움이 될 것이다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     },
+     {
+      "no": 74,
+      "type": "5점",
+      "text": "74. 전체적으로 이 교과목에 만족한다",
+      "labels": [
+       "전혀 아니다",
+       "아니다",
+       "보통 이다",
+       "그렇다",
+       "매우 그렇다"
+      ],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": true,
+      "pair": ""
+     }
+    ]
+   },
+   {
+    "t": "Ⅻ. 자유 의견",
     "notes": [],
     "qs": [
      {
       "no": 0,
-      "freeNo": 1,
       "type": "서술",
       "text": "가장 도움이 되었던 활동은 무엇이며, 그 이유는 무엇입니까?",
       "labels": [],
@@ -1970,20 +3030,60 @@ var SURVEYDEF = {
       "raw": [],
       "req": false,
       "pair": "",
-      "free": true
+      "free": true,
+      "freeNo": 3
      },
      {
       "no": 0,
-      "freeNo": 2,
       "type": "서술",
-      "text": "어려웠던 점이나 개선이 필요하다고 생각하는 점이 있습니까?",
+      "text": "어려웠던 점이나, 팀 상담·동료평가 등 수업 운영에서 개선이 필요하다고 생각하는 점이 있습니까?",
       "labels": [],
       "opts": [],
       "fills": [],
       "raw": [],
       "req": false,
       "pair": "",
-      "free": true
+      "free": true,
+      "freeNo": 4
+     },
+     {
+      "no": 0,
+      "type": "서술",
+      "text": "이 수업을 듣기 전과 비교하여 내가 달라졌다고 느끼는 점은 무엇입니까?",
+      "labels": [],
+      "opts": [],
+      "fills": [],
+      "raw": [],
+      "req": false,
+      "pair": "",
+      "free": true,
+      "freeNo": 5
+     }
+    ]
+   },
+   {
+    "t": "ⅩⅢ. 연구 활용 동의",
+    "notes": [],
+    "qs": [
+     {
+      "no": 75,
+      "type": "단일",
+      "text": "이 설문의 응답과 수업 활동 기록(동료평가 결과 등)을 이름과 학번을 지운 무기명 형태로 교육 연구(학술 발표·논문)의 통계 분석에만 활용하는 데 동의합니까?",
+      "labels": [],
+      "opts": [
+       "동의합니다",
+       "동의하지 않습니다"
+      ],
+      "fills": [
+       "",
+       ""
+      ],
+      "raw": [
+       "동의합니다",
+       "동의하지 않습니다"
+      ],
+      "req": true,
+      "pair": ""
      }
     ]
    }
@@ -3937,7 +5037,7 @@ var SEED = {
           d.questions.push({id:nid('qs'), surveyId:svId, order:ord, no:q.no, freeNo:q.freeNo||0,
             sect:sec.t, text:q.text, type:q.type, opts:q.opts||[], fills:q.fills||[], raw:q.raw||[],
             labels:q.labels||[], dual:q.dual||null, req:!!q.req, pair:q.pair||'',
-            free:!!q.free, warn:q.warn||'', sample:false});
+            free:!!q.free, warn:q.warn||'', sample:false, check:q.check||0});
         });
       });
     });
@@ -5261,6 +6361,24 @@ var svPage = 0;        /* 지금 보고 있는 절 */
 var svDraft = {};      /* 답 — 열쇠: qId / qId+'#b'(② 수강 전의 나) / qId+'@'+보기번호(직접 입력) */
 var svOn = null;       /* 지금 열어 둔 설문 id (설문이 바뀌면 임시저장을 다시 읽습니다) */
 var svMiss = [];       /* 넘김·제출을 막은 미응답 목록(이름표) */
+var svAttnMsg = '';    /* 성실 응답 확인에 걸려 제출을 막았을 때의 안내 */
+/* 🔒 성실 응답 확인 (최종설문 워드 안내문: 확인 문항에 맞게 응답하지 않거나 모든 문항을 같은 번호로만 응답하면 제출로 인정하지 않고 다시 응답)
+   ▸ 문항 데이터에 check(정답 1~5)가 있는 설문에서만 작동합니다. 끄려면 SV_ATTN_ON=false.
+   ▸ 어느 문항이 틀렸는지는 알려 주지 않습니다. 확인 문항을 뺀 5점 문항(두 줄 응답은 줄마다 한 문항)이 전부 같은 번호면 걸립니다. */
+var SV_ATTN_ON = true;
+function svAttnFail(svId){
+  if(!SV_ATTN_ON) return false;
+  var qs = svQs(svId), has=false, bad=false, nums={}, cnt=0;
+  qs.forEach(function(q){
+    if(q.check){ has=true; if(String(svDraft[q.id]||'')!==String(q.check)) bad=true; }
+    if(q.type==='5점' && !q.check){   /* 확인 문항은 세지 않습니다 */
+      [q.id, q.id+'#b'].forEach(function(k){ if(svDraft[k]){ nums[svDraft[k]]=1; cnt++; } });
+    }
+  });
+  if(!has) return false;
+  if(cnt>=2 && Object.keys(nums).length===1) bad=true;
+  return bad;
+}
 var svMissIds = [];    /* 그중 붉게 짚어 줄 문항 id */
 
 /* ---- 임시 저장 ---- */
@@ -5285,9 +6403,9 @@ function svReadText(){
   var es=document.querySelectorAll('[id^=svt_]');
   for(var i=0;i<es.length;i++) svDraft[es[i].id.slice(4)] = es[i].value.trim();
 }
-function svSet(key, v){ svReadText(); svDraft[key]=v; svMiss=[]; svMissIds=[]; render(); }
+function svSet(key, v){ svReadText(); svDraft[key]=v; svMiss=[]; svMissIds=[]; svAttnMsg=''; render(); }
 function svToggle(key, v){
-  svReadText(); svMiss=[]; svMissIds=[];
+  svReadText(); svMiss=[]; svMissIds=[]; svAttnMsg='';
   var cur = svDraft[key]? String(svDraft[key]).split(' / ') : [];
   var i = cur.indexOf(v);
   if(i>=0) cur.splice(i,1); else cur.push(v);
@@ -5573,6 +6691,7 @@ function stSurvey(n, kind){
       '<span class="bg '+(pr.n>=pr.tot?'green':'gray')+'">응답 '+pr.n+'/'+pr.tot+'</span>'+
       '<span class="muted">'+(pg+1)+' / '+secs.length+' 쪽</span></div>';
 
+  if(svAttnMsg) h += '<div class="note r" style="margin-top:8px">⛔ <b>'+esc(svAttnMsg)+'</b></div>';
   if(svMiss.length) h += '<div class="note r" style="margin-top:8px">⛔ <b>이 쪽에서 아직 답하지 않은 것이 '+svMiss.length+'개 있습니다.</b><br>'+
     esc(svMiss.slice(0,12).join(' · '))+(svMiss.length>12? ' …':'')+'<br>'+
     '<span class="muted">아래 붉게 표시된 문항을 채우셔야 다음 쪽으로 넘어갈 수 있습니다. 주관식·기타·자유 의견은 비워 두셔도 됩니다.</span></div>';
@@ -5620,7 +6739,7 @@ function svGo(i){
       render(); svScrollTo('#svCard .igroup.sv.miss'); return;      /* 🔴 막혔으면 — 첫 번째 붉은(빠뜨린) 문항이 보이게 */
     }
   }
-  svSaveDraft(svOn, true); svPage=i; svMiss=[]; svMissIds=[];
+  svSaveDraft(svOn, true); svPage=i; svMiss=[]; svMissIds=[]; svAttnMsg='';
   render(); svScrollTo('#svCard');                                    /* 넘어갔으면 — 설문 카드 맨 위가 보이게 */
 }
 
@@ -5748,6 +6867,12 @@ function svSubmit(svId){
     svSaveDraft(svId, true);
     toast('⛔ 아직 답하지 않은 것이 '+miss.length+'개 있습니다: '+miss.slice(0,3).join(' · ')+(miss.length>3?' …':''));
     render(); svScrollTo('#svCard .igroup.sv.miss'); return;
+  }
+  if(svAttnFail(svId)){
+    svSaveDraft(svId, true);
+    svAttnMsg = '성실 응답 확인에 맞지 않거나 모든 문항을 같은 번호로 응답하여 제출로 인정되지 않습니다. 응답을 다시 확인하여 고쳐 주십시오.';
+    toast('⛔ '+svAttnMsg);
+    render(); svScrollTo('#svCard'); return;
   }
   APP.confirm('설문을 제출합니다.\n\n· 제출한 뒤에는 고칠 수 없습니다\n· 응답은 성적에 반영되지 않습니다\n'+
     '· 제출을 누른 뒤 화면 맨 위의 「보내는 중…」 표시가 사라질 때까지 이 화면을 닫지 마십시오\n\n진행할까요?', function(){
@@ -10713,7 +11838,7 @@ function svRestore(){
           DB.add('questions',{surveyId:sv.id, order:ord, no:q.no, freeNo:q.freeNo||0, sect:sec.t,
             text:q.text, type:q.type, opts:q.opts||[], fills:q.fills||[], raw:q.raw||[],
             labels:q.labels||[], dual:q.dual||null, req:!!q.req, pair:q.pair||'',
-            free:!!q.free, warn:q.warn||'', sample:false});
+            free:!!q.free, warn:q.warn||'', sample:false, check:q.check||0});
         });
       });
     });
@@ -11107,7 +12232,7 @@ function surveyCSV(kind, cids){
   var head=['이름','학번','담당교수','강좌'];
   qs.forEach(function(q){
     var nm = (q.no? 'Q'+q.no : '자유'+(q.freeNo||''));
-    if(q.dual){ head.push(nm+'_현재'); head.push(nm+'_수강전'); }
+    if(q.dual){ head.push(nm+'_'+dualName(q,0)); head.push(nm+'_'+dualName(q,1)); }
     else head.push(nm);
   });
   head.push('제출시각');
@@ -15889,6 +17014,17 @@ function svrAutoVideo(cids){
   return {lines:L, n:np};
 }
 /* Ⅴ 교과목 평가 — 최종설문만 */
+/* 최종설문 정의에서 영역 이름을 읽어 옵니다 — 설문이 바뀌어도 따라갑니다 */
+function svrCourseTitle(){
+  var Q=svrSv('최종'), t=[]; if(!Q) return '교과목에 대한 평가';
+  svrQs(Q).forEach(function(q){ if(q.sect.indexOf('교과목')>=0 && q.type==='5점' && t.indexOf(q.sect)<0) t.push(q.sect); });
+  return t.length? t.join(' · ') : '교과목에 대한 평가';
+}
+function svrFreeTitle(){
+  var Q=svrSv('최종'), t=[]; if(!Q) return '자유 의견';
+  svrQs(Q).forEach(function(q){ if(q.free && t.indexOf(q.sect)<0) t.push(q.sect); });
+  return t.length? t.join(' · ') : '자유 의견';
+}
 function svrAutoCourse(cids){
   var Q=svrSv('최종'), qr=svrRows(Q,cids), qq=svrQs(Q), nq=svrRespond(Q,cids);
   var cq=qq.filter(function(q){return q.sect.indexOf('교과목')>=0 && q.type==='5점';});
@@ -15912,7 +17048,7 @@ var SVR_SECTS = {
   hab:   {t:'Ⅱ. 학습·과제 수행 습관 12문항', f:svrAutoHab},
   ai:    {t:'Ⅲ·Ⅳ. AI 사용과 사용 습관',      f:svrAutoAi},
   video: {t:'Ⅴ. 영상 제작 경험 (사전설문)',    f:svrAutoVideo},
-  course:{t:'Ⅴ. 교과목에 대한 평가 (최종설문)', f:svrAutoCourse}
+  course:{get t(){ return svrCourseTitle()+' (최종설문)'; }, f:svrAutoCourse}
 };
 function svrAuto(sec, cids){ return SVR_SECTS[sec].f(cids); }
 
@@ -15975,7 +17111,7 @@ function svrRespRows(kind, cids){
   var head=['강좌','담당교수','이름','학번'];
   qs.forEach(function(q){
     var nm=(q.no? 'Q'+q.no : '자유'+(q.freeNo||''));
-    if(q.dual){ head.push(nm+'_현재'); head.push(nm+'_수강전'); } else head.push(nm);
+    if(q.dual){ head.push(nm+'_'+dualName(q,0)); head.push(nm+'_'+dualName(q,1)); } else head.push(nm);
   });
   head.push('제출시각');
   var r=[head];
@@ -16012,7 +17148,7 @@ function svrAggRows(cids){
       var label=qNum(q)+String(q.text).replace(/\n/g,' ');
       var no=q.no? String(q.no) : ('자유'+(q.freeNo||''));
       if(q.type==='5점'){
-        var parts = q.dual? [['현재','현재'],['수강전','수강전']] : [['(전체)','']];
+        var parts = q.dual? [[dualName(q,0),'현재'],[dualName(q,1),'수강전']] : [['(전체)','']];
         parts.forEach(function(p){
           var m=svrStat(rows,q.id,p[1]);
           r.push([kind, q.sect, no, label, p[0], '', m?m.n:0,
@@ -16239,7 +17375,7 @@ function svrVideoBlock(cids, forPrint){
 function svrCourseBlock(cids, forPrint){
   var Q=svrSv('최종'), qr=svrRows(Q,cids), qq=svrQs(Q), nq=svrRespond(Q,cids);
   var cq=qq.filter(function(q){return q.sect.indexOf('교과목')>=0 && q.type==='5점';});
-  var h='<div class="card"><h3>Ⅴ. 교과목에 대한 평가 <span class="q">최종설문만</span></h3>';
+  var h='<div class="card"><h3>'+esc(svrCourseTitle())+' <span class="q">최종설문만</span></h3>';
   if(nq===0 || !cq.length) return h+'<p class="q">아직 최종설문 응답이 없습니다.</p></div>';
   var thin=svrThin(nq); if(thin) h+=thin;
   var s=0,c=0;
@@ -16248,16 +17384,18 @@ function svrCourseBlock(cids, forPrint){
     h += '<div class="qt">'+esc(svrHeadText(q))+' <span class="q">평균 '+(m?m.avg.toFixed(2):'-')+
       ' · 응답 '+(m?m.n:0)+'명</span></div>'+ svrDistBars(m, q.labels);
   });
-  if(c) h += '<div class="sumbox"><b>3문항 평균</b> &nbsp;'+(s/c).toFixed(2)+'</div>';
+  if(c) h += '<div class="sumbox"><b>'+c+'문항 평균</b> &nbsp;'+(s/c).toFixed(2)+'</div>';
   h += svrNoteBox('course', cids, forPrint);
   return h+'</div>';
 }
 
 /* ── Ⅵ 자유 의견 (최종만) — ⛔ 요약하지 않고 원문 그대로 ── */
+/* 두 줄 응답의 줄 이름 — 설문 정의(q.dual)에서 읽습니다. 「① 현재의 나」 → 「현재의 나」 */
+function dualName(q, i){ return String(q.dual[i]).replace(/^[①②]\s*/,'').trim(); }
 function svrFreeBlock(cids){
   var Q=svrSv('최종'), qr=svrRows(Q,cids), qq=svrQs(Q);
   var fq=qq.filter(function(q){return q.free;});
-  var h='<div class="card"><h3>Ⅵ. 자유 의견 <span class="q">최종설문만 · 원문 그대로</span></h3>'+
+  var h='<div class="card"><h3>'+esc(svrFreeTitle())+' <span class="q">최종설문만 · 원문 그대로</span></h3>'+
     '<div class="hint">학생이 쓴 글을 <b>요약하거나 다듬지 않고</b> 그대로 싣습니다.</div>';
   var any=false;
   fq.forEach(function(q){
@@ -18302,8 +19440,8 @@ window.__protoCheck = function(){
     var sub2=svDoSubmit(post.id);                                  /* 다시 제출 → 거부 */
     var c2=DB.get('answers', function(a){return a.surveyId===post.id && a.studentId===SESS.me.id;}).length;
     ok('🔴 제출하면 저장되고, 그 뒤에는 고칠 수 없음 (다시 제출해도 줄이 늘지 않음)',
-       okMiss===0 && sub1===true && c1===svNeedKeys(post.id).length && c1===36 && lockedAfter && sub2===false && c1===c2,
-       '필수 전부 응답 → 미응답 0 · 제출 '+c1+'줄(24문항 + 두 줄 응답 12) · 제출 뒤에는 척도·[제출하기] 없음 · '+
+       okMiss===0 && sub1===true && c1===svNeedKeys(post.id).length && c1===110 && lockedAfter && sub2===false && c1===c2,
+       '필수 전부 응답 → 미응답 0 · 제출 '+c1+'줄(80문항 + 두 줄 응답 30) · 제출 뒤에는 척도·[제출하기] 없음 · '+
        '다시 제출해도 '+c1+'→'+c2+'줄 그대로');
 
     /* 11-8. 🔴 사전↔최종 짝 — 번호가 아니라 「짝 이름」으로 이어짐 */
@@ -18969,10 +20107,10 @@ window.__protoCheck = function(){
       for(var i=2;i<r1.length;i++){ if(!/^[1-5]$/.test(String(r1[i][col]))) numOK=false; }
     }
     ok('🔴 설문 원자료 CSV — 5점은 숫자 · 최종은 두 칸으로 나뉨 · 🔒 교번 없음',
-       numOK && h2.indexOf('Q1_현재')>=0 && h2.indexOf('Q1_수강전')>=0 &&
+       numOK && h2.indexOf('Q1_현재의 나')>=0 && h2.indexOf('Q1_수강 전의 나')>=0 &&
        !hasProfNum(r1) && !hasProfNum(r2) && r1[0].indexOf('이름')>=0 && r1[0].indexOf('학번')>=0,
        '사전 '+(r1.length-2)+'명 · 최종 '+(r2.length-2)+'명 · 5점 값이 1~5 숫자 '+(numOK?'○':'✗')+
-       ' · 최종 머리글에 Q1_현재/Q1_수강전 ○ · 이름 칸과 학번 칸 분리 ○');
+       ' · 최종 머리글에 Q1_현재의 나/Q1_수강 전의 나 ○ · 이름 칸과 학번 칸 분리 ○');
     SESS.acc=keepW.a; SESS.role=keepW.r; SESS.me=keepW.m; SESS.scope=keepW.sc; VIEW=keepW.v;
   })();
 
