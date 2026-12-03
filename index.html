@@ -5904,7 +5904,7 @@ var APP = {
        DBR 이 없는 로컬/미리보기 모드에서도 안전하도록 guard 로 감쌉니다. */
     try{ if(window.DBR && DBR.clearTok) DBR.clearTok(); }catch(e){}
     try{ localStorage.removeItem(SESSKEY); }catch(e){}
-    if(typeof svResetState==='function') svResetState();      /* 앞 사람의 설문 답이 다음 사람에게 보이지 않게 */
+    if(typeof resetUserInputState==='function') resetUserInputState();      /* 앞 사람이 쓰던 값이 다음 사람에게 보이지 않게 */
     SESS={acc:null,me:null,scope:'mine',role:'student'}; saveSess(); go('login');
   },
   scope:function(s){ SESS.scope=s; saveSess(); render(); }
@@ -6023,7 +6023,7 @@ var FAIL_PROF = '<b>이름 또는 교번이 올바르지 않습니다.</b>';
 function doLogin(){
   var nm=val('inName'), no=val('inNum');
   if(!nm || !no){ toast('이름과 '+(loginRole==='student'?'학번':'교번')+'을 넣어 주세요.'); return; }
-  if(typeof svResetState==='function') svResetState();        /* 새 로그인 — 설문 메모리를 비우고 시작 */
+  if(typeof resetUserInputState==='function') resetUserInputState();        /* 새 로그인 — 입력 중 메모리를 비우고 시작 */
   if(loginRole==='prof'){
     var p = DB.one('accounts', function(a){return a.role!=='student' && normName(a.name)===normName(nm) && a.num===no;});
     if(!p){ loginErr=FAIL_PROF; render(); return; }
@@ -6363,6 +6363,21 @@ var svPage = 0;        /* 지금 보고 있는 절 */
 var svDraft = {};      /* 답 — 열쇠: qId / qId+'#b'(② 수강 전의 나) / qId+'@'+보기번호(직접 입력) */
 var svOn = null;       /* 지금 열어 둔 설문 id (설문이 바뀌면 임시저장을 다시 읽습니다) */
 var svOnWho = '';      /* 그 설문을 열어 둔 학생 id — 학생이 바뀌면 임시저장을 다시 읽습니다 */
+/* 🔒 입력 중이던 메모리 상태를 한꺼번에 비웁니다 — 로그아웃·로그인(계정 전환) 때 앞 사람이 쓰던 값이 뒤 사람에게 남지 않게.
+   ⛔ 저장된 초안(localStorage·서버)은 지우지 않습니다 — 같은 사람이 다시 들어오면 자기 초안이 그대로 돌아옵니다.
+   입력 화면이 늘어 「입력 중 상태」를 메모리 변수로 두게 되면 여기에 한 줄 더하십시오. */
+function resetUserInputState(){
+  svResetState();                                                         /* 설문 */
+  evalDraft={}; evalLoaded=false; evalLoadedWho=''; evalStart=null; evalCursor={};   /* 팀간·팀내 평가 입력 */
+  peDraft={}; peOpen={};                                                  /* 교수 평가 입력 */
+  subOpen=null; subTeam=null; subRev=null; subDraft=null; subStale=''; subErr='';     /* 제출물 작성 */
+  teamEditOpen=false; teamPreset=null; teamErr=''; teamNameOpen=false; teamNameErr='';   /* 팀 만들기·고치기 */
+  topicEditId=null; topicErr=''; topicFormErr='';                         /* 가주제 수정 */
+  mkDraft={}; mkMsg='';                                                   /* 출석·시험 점수 입력 */
+  IB_BASE={}; IB_CONFDATA=null; ibTrackNow=''; ibCurThemeInit='';          /* 아이디어 보드 */
+  if(_d5TimerFin){ clearTimeout(_d5TimerFin); _d5TimerFin=null; }
+  if(_d5TimerSb){ clearTimeout(_d5TimerSb); _d5TimerSb=null; }
+}
 /* 설문의 메모리 상태를 모두 비웁니다 — 로그아웃·로그인(계정 전환) 때 앞 사람의 답이 남지 않게 */
 function svResetState(){
   svDraft={}; svOn=null; svOnWho=''; svPage=0; svMiss=[]; svMissIds=[]; svAttnMsg='';
@@ -8323,6 +8338,7 @@ function evalDraftSave(){
 
 var evalCursor = {};        /* {주차: 지금 보고 있는 순번} — 한 화면에 한 팀만 */
 var evalLoaded = false;
+var evalLoadedWho = '';      /* 초안을 읽어 온 학생 id — 학생이 바뀌면 자기 초안을 다시 읽습니다 */
 
 /* 🔴 2026-09-14 — 제출 = 잠금. 상태는 두 가지뿐입니다.
    peerState:  -1 = 아직 제출 안 함(임시저장·수정 가능) · 1 = 제출됨(잠김, 더 못 고침).
@@ -8337,7 +8353,10 @@ function intraState(round, sid){ return peerState(peerRows('peerMember', round, 
 function stEval(n, def){
   var me = SESS.me, t = teamOf(me);
   if(!t) return '<div class="card"><div class="note r">팀이 없어 평가에 참여할 수 없습니다. 담당교수님께 문의하세요.</div></div>';
-  if(!evalLoaded){ evalDraftLoad(); evalLoaded = true; }
+  if(!evalLoaded || evalLoadedWho !== me.id){
+    evalDraft = {}; evalCursor = {}; evalStart = null;                  /* 앞 사람 것을 버리고(저장분은 그대로) 지금 사람 것을 읽습니다 */
+    evalDraftLoad(); evalLoaded = true; evalLoadedWho = me.id;
+  }
   var D = (typeof RUBRIC_DRAFT !== 'undefined' && RUBRIC_DRAFT[def.round]) || {};
   var h = '';
   var evClosed = (wState(n)==='닫힘');   /* 🔒 O-0897 — 닫힌 주차는 평가를 더 낼 수 없습니다(서버 app_round_open 이 같은 규칙). 낸 것은 보입니다 */
@@ -18670,6 +18689,7 @@ var DBR = {
     window.doLogin = function(){
       var nm=val('inName'), no=val('inNum');
       if(!nm || !no){ toast('이름과 '+(loginRole==='student'?'학번':'교번')+'을 넣어 주세요.'); return; }
+      if(typeof resetUserInputState==='function') resetUserInputState();    /* 새 로그인(서버 방식) — 앞 사람 입력 상태 비움 */
       DBR.bar('확인하는 중입니다…', 'amber');
       DBR.login(nm, no, loginRole).then(function(acc){
         return DBR.loadAll().then(function(){
