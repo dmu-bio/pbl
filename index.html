@@ -5904,6 +5904,7 @@ var APP = {
        DBR 이 없는 로컬/미리보기 모드에서도 안전하도록 guard 로 감쌉니다. */
     try{ if(window.DBR && DBR.clearTok) DBR.clearTok(); }catch(e){}
     try{ localStorage.removeItem(SESSKEY); }catch(e){}
+    if(typeof svResetState==='function') svResetState();      /* 앞 사람의 설문 답이 다음 사람에게 보이지 않게 */
     SESS={acc:null,me:null,scope:'mine',role:'student'}; saveSess(); go('login');
   },
   scope:function(s){ SESS.scope=s; saveSess(); render(); }
@@ -6022,6 +6023,7 @@ var FAIL_PROF = '<b>이름 또는 교번이 올바르지 않습니다.</b>';
 function doLogin(){
   var nm=val('inName'), no=val('inNum');
   if(!nm || !no){ toast('이름과 '+(loginRole==='student'?'학번':'교번')+'을 넣어 주세요.'); return; }
+  if(typeof svResetState==='function') svResetState();        /* 새 로그인 — 설문 메모리를 비우고 시작 */
   if(loginRole==='prof'){
     var p = DB.one('accounts', function(a){return a.role!=='student' && normName(a.name)===normName(nm) && a.num===no;});
     if(!p){ loginErr=FAIL_PROF; render(); return; }
@@ -6360,6 +6362,13 @@ function stNotice(n){
 var svPage = 0;        /* 지금 보고 있는 절 */
 var svDraft = {};      /* 답 — 열쇠: qId / qId+'#b'(② 수강 전의 나) / qId+'@'+보기번호(직접 입력) */
 var svOn = null;       /* 지금 열어 둔 설문 id (설문이 바뀌면 임시저장을 다시 읽습니다) */
+var svOnWho = '';      /* 그 설문을 열어 둔 학생 id — 학생이 바뀌면 임시저장을 다시 읽습니다 */
+/* 설문의 메모리 상태를 모두 비웁니다 — 로그아웃·로그인(계정 전환) 때 앞 사람의 답이 남지 않게 */
+function svResetState(){
+  svDraft={}; svOn=null; svOnWho=''; svPage=0; svMiss=[]; svMissIds=[]; svAttnMsg='';
+  svSrv={key:'', st:''}; svResendBusy=false;
+  if(svWatchT){ try{ clearTimeout(svWatchT); }catch(e){} svWatchT=null; }
+}
 var svMiss = [];       /* 넘김·제출을 막은 미응답 목록(이름표) */
 var svAttnMsg = '';    /* 성실 응답 확인에 걸려 제출을 막았을 때의 안내 */
 /* 🔒 성실 응답 확인 (최종설문 워드 안내문: 확인 문항에 맞게 응답하지 않거나 모든 문항을 같은 번호로만 응답하면 제출로 인정하지 않고 다시 응답)
@@ -6386,8 +6395,9 @@ function svDraftRow(svId){
   return DB.one('sdraft', function(x){return x.surveyId===svId && x.studentId===SESS.me.id;});
 }
 function svLoad(svId){
-  if(svOn===svId) return;
-  svOn=svId; svPage=0; svMiss=[]; svMissIds=[];
+  var who = SESS.me? SESS.me.id : '';
+  if(svOn===svId && svOnWho===who) return;
+  svOn=svId; svOnWho=who; svPage=0; svMiss=[]; svMissIds=[]; svAttnMsg='';
   var r=svDraftRow(svId);
   svDraft = r? JSON.parse(JSON.stringify(r.vals||{})) : {};
 }
@@ -6715,7 +6725,7 @@ function stSurvey(n, kind){
     '</div>'+
     '<div class="btnrow" style="margin-top:6px">'+secs.map(function(s2,i){
       return '<button class="btn sm '+(i===pg?'pri':'')+'" onclick="svGo('+i+')">'+(i+1)+'</button>'; }).join('')+'</div>'+
-    '<p class="muted">💾 <b>임시 저장</b>을 누르면 서버에 저장되어 다른 기기에서도 이어서 할 수 있습니다 — '+svQs(sv.id).length+'문항이라 한 번에 못 하셔도 됩니다.<br>'+
+    '<p class="muted">💾 <b>임시 저장</b>을 누르면 서버에 저장되어 다른 기기에서도 이어서 할 수 있습니다 — '+svQs(sv.id).filter(function(q){return q.no;}).length+'문항이라 한 번에 못 하셔도 됩니다.<br>'+
     '⚠️ <b>제출한 뒤에는 고칠 수 없습니다.</b> 제출을 누른 뒤에는 화면 맨 위의 「보내는 중…」 표시가 사라질 때까지 이 화면을 닫지 마십시오.</p></div>';
   return h;
 }
@@ -14328,7 +14338,7 @@ function dashCompare(cids){
   ['AI_HABIT1','AI_HABIT2','AI_HABIT3'].forEach(function(pair){
     var a=byPair(pq,pair), b=byPair(qq,pair); if(!a||!b) return;
     var m0=svMean(P.rows,a.id), m1=svMean(Q.rows,b.id);
-    h += '<div style="margin-top:6px"><b>'+esc(String(a.text).split('\n')[0])+'</b></div>'+
+    h += '<div style="margin-top:6px"><b>'+esc(svPairHead(a,b))+'</b></div>'+
       '<div class="muted">사전 '+(m0?m0.avg.toFixed(2):'-')+' → 최종 '+(m1?m1.avg.toFixed(2):'-')+
       (m0&&m1? ' <b>('+((m1.avg-m0.avg)>=0?'+':'')+(m1.avg-m0.avg).toFixed(2)+')</b>':'')+'</div>';
   });
@@ -16880,6 +16890,18 @@ function svrTally(rows, q){
 }
 function svrByPair(list, pair){ return list.filter(function(q){return q.pair===pair;})[0]; }
 function svrHeadText(q){ return String(q.text).split('\n')[0]; }
+/* 사전↔최종 짝 문항의 이름 — 번호가 다르면 「사전 18 / 최종 17 · 글」로 둘 다 보입니다(같으면 그대로) */
+function svPairHead(a, b){
+  var t=svrHeadText(a);
+  if(a && b && a.no && b.no && a.no!==b.no) return '사전 '+a.no+' / 최종 '+b.no+' · '+t.replace(/^\s*\d+\.\s*/,'');
+  return t;
+}
+/* 학습 습관 영역 이름 — 설문 정의(H01 문항의 영역)에서 읽습니다 */
+function svrHabTitle(){
+  var Q=svrSv('최종')||svrSv('사전'), t='';
+  if(Q) svrQs(Q).forEach(function(q){ if(!t && q.pair==='H01') t=q.sect; });
+  return t || '학습·과제 수행 습관';
+}
 function svrFix(x, d){ return (x===null||x===undefined)? '-' : Number(x).toFixed(d===undefined?2:d); }
 function svrSign(x){ return (x>=0?'+':'')+x.toFixed(2); }
 
@@ -17045,7 +17067,7 @@ function svrAutoCourse(cids){
   return {lines:L, n:nq};
 }
 var SVR_SECTS = {
-  hab:   {t:'Ⅱ. 학습·과제 수행 습관 12문항', f:svrAutoHab},
+  hab:   {get t(){ return svrHabTitle(); }, f:svrAutoHab},
   ai:    {t:'Ⅲ·Ⅳ. AI 사용과 사용 습관',      f:svrAutoAi},
   video: {t:'Ⅴ. 영상 제작 경험 (사전설문)',    f:svrAutoVideo},
   course:{get t(){ return svrCourseTitle()+' (최종설문)'; }, f:svrAutoCourse}
@@ -17177,7 +17199,7 @@ function svrCmpRows(cids){
   function add(pair, dualQ){
     var a=svrByPair(pq,pair), b=svrByPair(qq,pair); if(!a||!b) return;
     var m0=svrStat(pr,a.id,''), m1=svrStat(qr,b.id, dualQ?'현재':''), m2=dualQ? svrStat(qr,b.id,'수강전') : null;
-    r.push([pair, svrHeadText(a),
+    r.push([pair, svPairHead(a,b),
       m0? Math.round(m0.avg*100)/100:'', m0?m0.n:0,
       m1? Math.round(m1.avg*100)/100:'', m1?m1.n:0,
       m2? Math.round(m2.avg*100)/100:'', m2?m2.n:0,
@@ -17287,7 +17309,7 @@ function svrHabBlock(cids, forPrint){
   var P=svrSv('사전'), Q=svrSv('최종');
   var pr=svrRows(P,cids), qr=svrRows(Q,cids), pq=svrQs(P), qq=svrQs(Q);
   var np=svrRespond(P,cids), nq=svrRespond(Q,cids);
-  var h='<div class="card"><h3>Ⅱ. 학습·과제 수행 습관 12문항</h3>'+
+  var h='<div class="card"><h3>'+esc(svrHabTitle())+'</h3>'+
     '<div class="legend"><span><i class="k blue"></i>사전 실측</span>'+
       '<span><i class="k green"></i>최종-현재</span>'+
       '<span><i class="k gray"></i>최종-회고</span>'+
@@ -17337,7 +17359,7 @@ function svrAiBlock(cids, forPrint){
   ['AI_HABIT1','AI_HABIT2','AI_HABIT3'].forEach(function(pair){
     var a=svrByPair(pq,pair), b=svrByPair(qq,pair); if(!a||!b) return;
     var m0=svrStat(pr,a.id,''), m1=svrStat(qr,b.id,'');
-    h += '<div class="q" style="margin-top:6px">'+esc(svrHeadText(a))+'</div>'+
+    h += '<div class="q" style="margin-top:6px">'+esc(svPairHead(a,b))+'</div>'+
       svrScaleBar('사전', m0, 'blue')+ svrScaleBar('최종', m1, 'green');
   });
   /* 주로 쓰는 AI — 많이 적힌 순 */
@@ -19618,7 +19640,7 @@ window.__protoCheck = function(){
     var in0=mid.intro.every(function(t){return pg0.indexOf(esc(t))>=0;}), in1=mid.intro.some(function(t){return pg1.indexOf(esc(t))>=0;});
     ok('🗳 머리말(안내 3줄)은 첫 쪽에만 · 「익명」이라는 말 없음 · 심의 경고 문구 없음',
        in0 && !in1 && (pg0+pg1).indexOf('익명')<0 && (pg0+pg1).indexOf('심의')<0 &&
-       pg0.indexOf('50문항이라 한 번에 못 하셔도')>=0 && pg0.indexOf('서버에 저장되어 다른 기기에서도')>=0 &&
+       pg0.indexOf('48문항이라 한 번에 못 하셔도')>=0 && pg0.indexOf('서버에 저장되어 다른 기기에서도')>=0 &&
        pg0.indexOf('마저 보내기')<0,
        '1쪽에 3줄 · 2쪽부터 0줄 · 「50문항」 · 임시 저장 안내 사실대로 · 작성 화면에 [마저 보내기] 없음');
 
