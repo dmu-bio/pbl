@@ -9139,22 +9139,7 @@ function profPeerWatch(n, def, cids){
       '<button class="btn sm" onclick="copyList(&#39;'+noI.map(function(s){return s.name+' '+s.no;}).join(', ')+'&#39;)">명단 복사</button>'
       : '<p class="muted">전원 제출했습니다.</p>');
 
-  /* 성의 없는 제출 */
-  var lazy=[];
-  ss.forEach(function(s){
-    var rows=DB.get('peerTeam', function(p){ return p.round===def.round && p.evaluator===s.id; });
-    if(!rows.length) return;
-    var byTeam={}; rows.forEach(function(r){ (byTeam[r.teamId]=byTeam[r.teamId]||[]).push(r); });
-    var allSame=true, minSec=9999;
-    Object.keys(byTeam).forEach(function(k){
-      var v=byTeam[k].map(function(r){ return r.score; });
-      if(!v.every(function(x){ return x===v[0]; })) allSame=false;
-      byTeam[k].forEach(function(r){ if(r.secs<minSec) minSec=r.secs; });
-    });
-    if(allSame || minSec<30) lazy.push(sn(s)+' — '+(allSame?'전 항목 동일 점수':'')+(minSec<30?' 소요 '+minSec+'초':''));
-  });
-  h += '<div class="hr"></div><b>⚠️ 성의 없는 제출 표시</b>'+
-    (lazy.length? '<p class="muted">'+lazy.map(esc).join('<br>')+'</p>' : '<p class="muted">해당 없음</p>')+'</div>';
+  h += '</div>';
   return h;
 }
 
