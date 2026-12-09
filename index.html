@@ -5264,6 +5264,9 @@ function footprint(st){
     준팀내: DB.get('peerMember', function(x){return x.evaluator===st.id;}).length,
     받은팀내: DB.get('peerMember', function(x){return x.studentId===st.id;}).length,
     설문:   DB.get('answers',    function(x){return x.studentId===st.id;}).length,
+    설문문항: (function(){ var seen={}, c=0;   /* 표시용 — 두 줄 응답 문항은 1문항(위 「설문」은 줄 수) */
+      DB.get('answers', function(x){return x.studentId===st.id;}).forEach(function(a){ var k=a.surveyId+'|'+a.qId; if(!seen[k]){ seen[k]=1; c++; } });
+      return c; })(),
     참석:   DB.get('attend',     function(x){return x.studentId===st.id;}).length,
     팀제출물: st.teamId? DB.get('activity', function(x){return x.teamId===st.teamId;}).length
                        + DB.get('submits',  function(x){return x.teamId===st.teamId;}).length : 0
@@ -6471,6 +6474,23 @@ function svAnswered(svId){
   });
   return {n:n, tot:tot};
 }
+/* 사람에게 보이는 개수는 「문항」 기준입니다 — 두 줄 응답 문항(현재의 나 / 수강 전의 나)도 1문항으로 셉니다.
+   ▸ 표시용입니다. 제출·미응답 막기·[마저 보내기] 판정에는 쓰지 않습니다(그쪽은 줄 수 기준 그대로: svAnswered·svMissing·svTail).
+   ▸ 필수 문항만 세고, 두 줄 문항은 두 줄 모두 답했을 때만 답한 것으로 셉니다. */
+function svAnsweredQ(svId){
+  var n=0, tot=0;
+  svQs(svId).forEach(function(q){
+    if(!q.req) return;
+    tot++; if(svDraft[q.id] && (!q.dual || svDraft[q.id+'#b'])) n++;
+  });
+  return {n:n, tot:tot};
+}
+/* 「문항id|줄이름」 열쇠 목록이 몇 문항에 걸쳐 있는가 (표시용) */
+function svKeysQCount(keys){
+  var seen={}, c=0;
+  (keys||[]).forEach(function(k){ var q=k.slice(0, k.lastIndexOf('|')); if(!seen[q]){ seen[q]=1; c++; } });
+  return c;
+}
 /* 🔴 「지금 이 쪽」의 미응답만 — 다음 장으로 넘어가기 전 이 쪽부터 채우게 하려고 씁니다.
    labels: 안내에 쓸 이름표 · ids: 붉게 짚어 줄 문항 id (주관식·기타·자유의견은 선택이라 세지 않습니다) */
 function svMissingPage(svId, pg){
@@ -6531,6 +6551,15 @@ function svPending(svId){
   });
   return n;
 }
+/* 이 기기에 아직 못 보낸 것이 몇 문항인가 (표시용 — 두 줄 응답 문항은 1문항. 판정에는 svPending 줄 수를 씁니다) */
+function svPendingQ(svId){
+  if(!svRemote() || !SESS.me) return 0;
+  var seen={}, c=0, me=SESS.me.id;
+  (DBR.q||[]).forEach(function(j){
+    if(j.t==='answers' && j.op==='insert' && j.row && j.row.survey_id===svId && j.row.student_id===me && !seen[j.row.q_id]){ seen[j.row.q_id]=1; c++; }
+  });
+  return c;
+}
 /* 저장할 값 한 칸 — 고른 보기 뒤에 직접 입력을 「(기타: …)」 꼴로 붙입니다(제출·마저 보내기 공용) */
 function svAnsVal(q, vals, second){
   if(second) return vals[q.id+'#b']||'';
@@ -6577,6 +6606,7 @@ function svTail(sv){
   }
   var o={have:need.length-missing.length, need:need.length, pending:pending, failed:failed, known:known, draftOk:draftOk};
   o.state=svTailState(o); o.missing=missing; o.vals=vals; o.rows=mine.length;
+  o.missingQ=svKeysQCount(missing); o.pendingQ=svPendingQ(sv.id);   /* 표시용(문항 기준) — 판정에는 쓰지 않습니다 */
   return o;
 }
 /* 서버에 「이 설문의 내 응답」을 다시 묻고, 화면이 보는 사본을 서버에 실제로 있는 줄로 맞춥니다.
@@ -6653,7 +6683,7 @@ function svTailCard(sv, T, n){
   var h='<div class="card" id="svCard"><h3>'+esc(sv.title)+
     (T.state==='done'? ' <span class="bg green">✅ 제출 완료</span>':'')+'</h3>';
   if(T.state==='sending'){
-    h += '<div class="note a">⏳ <b>보내는 중입니다. 닫지 마십시오</b> ('+T.pending+'건 남음)<br>'+
+    h += '<div class="note a">⏳ <b>보내는 중입니다. 닫지 마십시오</b> ('+T.pendingQ+'문항 남음)<br>'+
       '화면 맨 위의 「보내는 중…」 표시가 사라질 때까지 이 화면을 닫지 마십시오.'+
       ((svRemote() && DBR.down)? '<br><span class="muted">지금 접속이 끊겨 있습니다. 접속이 돌아오면 이어서 보냅니다.</span>':'')+'</div>';
   }else if(T.state==='unknown'){
@@ -6664,12 +6694,12 @@ function svTailCard(sv, T, n){
     h += '<div class="note g"><b>응답이 모두 저장되었습니다.</b><br>제출한 응답은 고칠 수 없습니다.</div>';
   }else if(T.state==='resend'){
     var n=T.missing.length;
-    h += '<div class="note r"><b>제출은 했지만 응답 중 '+n+'개가 아직 서버에 올라가지 않았습니다.</b><br>'+
-      '[마저 보내기]를 누르면 빠진 '+n+'개만 다시 보냅니다. 이미 올라간 답은 그대로입니다.'+
+    h += '<div class="note r"><b>제출은 했지만 응답 중 '+T.missingQ+'문항이 아직 서버에 올라가지 않았습니다.</b><br>'+
+      '[마저 보내기]를 누르면 빠진 '+T.missingQ+'문항만 다시 보냅니다. 이미 올라간 답은 그대로입니다.'+
       '<div class="btnrow" style="margin-top:8px"><button class="btn pri" '+(svResendBusy?'disabled ':'')+
       'onclick="svResend(\''+sv.id+'\','+n+')">'+(svResendBusy?'확인하는 중…':'마저 보내기')+'</button></div></div>';
   }else{
-    h += '<div class="note r"><b>응답 중 '+T.missing.length+'개가 올라가지 않았습니다.</b> 교수님께 알려 주세요.</div>';
+    h += '<div class="note r"><b>응답 중 '+T.missingQ+'문항이 올라가지 않았습니다.</b> 교수님께 알려 주세요.</div>';
   }
   return h+'</div>';
 }
@@ -6706,14 +6736,14 @@ function stSurvey(n, kind){
 
   var secs = svSects(sv), pg = Math.min(svPage, secs.length-1), sec = secs[pg];
   var qs = svQs(sv.id).filter(function(q){return q.sect===sec.t;});
-  var pr = svAnswered(sv.id);
+  var pr = svAnsweredQ(sv.id);   /* 표시용 — 문항 기준(두 줄 문항은 1문항) */
 
   h += '<div class="card" id="svCard"><h3>② '+esc(sv.title)+'</h3>'+
     /* 머리말(안내 3줄)은 첫 쪽에만 — 쪽마다 되풀이하지 않습니다 */
     (pg===0? '<div class="note b">'+(sv.intro||[]).map(function(x){return esc(x);}).join('<br>')+'</div>':'')+
     '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">'+
       '<b>'+esc(sec.t)+'</b><span style="flex:1"></span>'+
-      '<span class="bg '+(pr.n>=pr.tot?'green':'gray')+'">응답 '+pr.n+'/'+pr.tot+'</span>'+
+      '<span class="bg '+(pr.n>=pr.tot?'green':'gray')+'">필수 문항 '+pr.n+'/'+pr.tot+'</span>'+
       '<span class="muted">'+(pg+1)+' / '+secs.length+' 쪽</span></div>';
 
   if(svAttnMsg) h += '<div class="note r" style="margin-top:8px">⛔ <b>'+esc(svAttnMsg)+'</b></div>';
@@ -6919,18 +6949,18 @@ function svResend(svId, n){
     var T=svTail(sv);
     if(T.pending>0 || !T.missing.length || T.have<=0 || !T.draftOk || !T.vals){ draw(); return; }
     var qmap={}; svQs(svId).forEach(function(q){ qmap[q.id]=q; });
-    var sent=0;
+    var sent=0, sentQ={};
     DB.hold();
     try{
       T.missing.forEach(function(k){
         var i=k.lastIndexOf('|'), q=qmap[k.slice(0,i)], part=k.slice(i+1), second=(part==='수강전');
         if(!q) return;
         DB.add('answers', {surveyId:svId, qId:q.id, studentId:SESS.me.id, val:svAnsVal(q, T.vals, second), part:part, at:nowStr()});
-        sent++;
+        sent++; sentQ[q.id]=1;
       });
     }finally{ DB.release(); }
     svDirty[svKey(svId)]=1; svSrv={key:'', st:''};
-    toast('빠진 '+sent+'개를 보냈습니다. 「보내는 중…」 표시가 사라질 때까지 닫지 마십시오.');
+    toast('빠진 '+Object.keys(sentQ).length+'문항을 보냈습니다. 「보내는 중…」 표시가 사라질 때까지 닫지 마십시오.');
     draw();
   }
   if(svRemote()){ draw(); svSrvAsk(svId, function(ok){ if(!ok){ svResendBusy=false; draw(); return; } send(); }, false, n); }
@@ -9913,7 +9943,7 @@ function trashRefresh(after){
   });
 }
 var TRASH_LABELS = [
-  ['answers','설문 응답'],['sdraft','설문 임시저장'],['attend','출결 표시'],['marks','출석·시험 점수'],['intra_penalty','팀내 감점 기록'],
+  ['answers','설문 응답(줄)'],['sdraft','설문 임시저장'],['attend','출결 표시'],['marks','출석·시험 점수'],['intra_penalty','팀내 감점 기록'],
   ['peer_team_given','이 학생이 낸 팀간 평가(줄)'],['peer_member_given','이 학생이 낸 팀내 평가(줄)'],['peer_member_received','이 학생이 받은 팀내 평가(줄)'],
   ['pub_result','성적 공개 복사본'],['consents','수강 동의 기록'],['access_by_name','접속 기록'],['audit_by_name','변경 기록']
 ];
@@ -10280,7 +10310,7 @@ function stuDelPanel(id){
     '<div class="note r"><b>이 학생이 남긴 것 (실제로 세어 본 값입니다)</b><br>'+
     '· 동료평가(팀간) <b>'+f.준팀간+'건</b> · 동료평가(팀내) <b>'+f.준팀내+'건</b> — 이 학생이 <b>다른 사람에게 준</b> 점수입니다<br>'+
     '· 이 학생이 <b>받은</b> 팀내 평가 <b>'+f.받은팀내+'건</b><br>'+
-    '· 설문 응답 <b>'+f.설문+'건</b> · 튜터링 확인 <b>'+f.튜터링확인+'건</b> · 참석 기록 <b>'+f.참석+'건</b><br>'+
+    '· 설문 응답 <b>'+f.설문문항+'문항</b> · 튜터링 확인 <b>'+f.튜터링확인+'건</b> · 참석 기록 <b>'+f.참석+'건</b><br>'+
     '· 소속 팀'+(t? ' <b>'+t.no+'팀 「'+t.name+'」</b>의 팀 제출물 <b>'+f.팀제출물+'건</b>' : ' 없음')+'<br><br>'+
     (total? '🔴 <b>삭제하면 이 학생이 다른 팀에 준 평가도 함께 사라져 팀 점수가 바뀝니다.</b>'
           : '이 학생은 아직 남긴 것이 없습니다.')+
@@ -10323,10 +10353,10 @@ function killStudent(id){
   if(val('delName')!==s.name){ toast('⛔ 이름이 다릅니다. 「'+s.name+'」이라고 정확히 적어 주세요.'); return; }
   var f=footprint(s);
   APP.confirm('마지막 확인입니다.\n\n'+sn(s)+'의 계정과 기록을 영구히 지웁니다.\n'+
-    '동료평가 '+(f.준팀간+f.준팀내)+'건, 설문 '+f.설문+'건이 함께 사라집니다.\n'+
+    '동료평가 '+(f.준팀간+f.준팀내)+'건, 설문 응답 '+f.설문문항+'문항이 함께 사라집니다.\n'+
     '⛔ 되돌릴 수 없습니다.\n\n정말 지울까요?', function(){
       purgeStudent(id, s);
-      DB.log('🔴 학생 영구 삭제', sn(s)+' · 동료평가 '+(f.준팀간+f.준팀내)+'건 · 설문 '+f.설문+'건 함께 삭제');
+      DB.log('🔴 학생 영구 삭제', sn(s)+' · 동료평가 '+(f.준팀간+f.준팀내)+'건 · 설문 응답 '+f.설문문항+'문항 함께 삭제');
       stuDel=null; toast(sn(s)+' — 영구 삭제했습니다. 변경 기록에 남았습니다.'); render();
   });
 }
@@ -10665,13 +10695,13 @@ function rosterPreview(){
     /* 사라지는 것을 실제로 세어 보여 줍니다 */
     var gone = liveStudents([cid]).filter(function(s){
       return !ok.some(function(r){return r.no===s.no;}); });
-    var f={peer:0, sv:0, tut:0, att:0};
+    var f={peer:0, sv:0, tut:0, att:0};   /* sv: 설문 응답 문항 수(표시용) */
     liveStudents([cid]).forEach(function(s){ var x=footprint(s);
-      f.peer+=x.준팀간+x.준팀내; f.sv+=x.설문; f.tut+=x.튜터링확인; f.att+=x.참석; });
+      f.peer+=x.준팀간+x.준팀내; f.sv+=x.설문문항; f.tut+=x.튜터링확인; f.att+=x.참석; });
     h += '<div class="note r" style="margin-top:8px"><b>🔴 되돌릴 수 없습니다. 무엇이 사라지는지 실제로 세어 보여 드립니다.</b><br><br>'+
       '· 지금 '+esc(cid)+' 강좌 학생 <b>'+cur+'명</b>이 명단에서 <b>전부 지워지고</b>, 이 파일의 <b>'+ok.length+'명</b>으로 바뀝니다<br>'+
       '· 그 중 <b>'+gone.length+'명</b>은 이 파일에 없어 <b>다시 들어오지 못합니다</b><br>'+
-      '· 함께 사라지는 것 — 동료평가 <b>'+f.peer+'건</b> · 설문 응답 <b>'+f.sv+'건</b> · 튜터링 확인 <b>'+f.tut+'건</b> · 참석 기록 <b>'+f.att+'건</b><br>'+
+      '· 함께 사라지는 것 — 동료평가 <b>'+f.peer+'건</b> · 설문 응답 <b>'+f.sv+'문항</b> · 튜터링 확인 <b>'+f.tut+'건</b> · 참석 기록 <b>'+f.att+'건</b><br>'+
       '· <b>팀 배정도 전부 풀립니다</b> (팀 자체는 남고 팀원이 비워집니다)<br><br>'+
       '🔴 동료평가가 사라지면 <b>다른 팀의 점수까지 바뀝니다.</b> 학기 중에는 ①번을 쓰십시오.</div>'+
       '<label class="f">그래도 진행하시려면 <b>'+esc(cid)+'</b> 라고 적으세요</label>'+
@@ -11331,7 +11361,7 @@ function admDemo(){
     [['학생', DB.get('students').length+'명'],
      ['팀', DB.get('teams').length+'개'],
      ['제출물(가주제·3주차 제출함)', (DB.get('topics').length+DB.get('submits').length)+'건'],
-     ['설문 응답', DB.get('answers').length+'건'],
+     ['설문 응답', (function(){ var seen={}, c=0; DB.get('answers').forEach(function(a){ var k=a.studentId+'|'+a.surveyId+'|'+a.qId; if(!seen[k]){ seen[k]=1; c++; } }); return c; })()+'문항'],
      ['동료평가', (DB.get('peerTeam').length+DB.get('peerMember').length)+'건'],
      ['교수평가', DB.get('profEval').length+'건'],
      ['「오늘」로 가정한 날', mdw(protoToday())]]
@@ -19457,6 +19487,21 @@ window.__protoCheck = function(){
     var q21pre=qq.filter(function(q){return q.no===21;})[0];
     svPage=post.sections.map(function(s){return s.t;}).indexOf(q21pre.sect);
     var stuScr21=stSurvey(15,'최종');
+    /* 🔴 O-1112 개수 표시 — 사람에게 보이는 숫자는 문항 기준(두 줄 응답 문항은 1문항). 판정 함수(svAnswered·svNeedKeys)는 줄 수 기준 그대로 */
+    (function(){
+      var dq=qq.filter(function(q){return q.req && q.dual;})[0], reqN=qq.filter(function(q){return q.req;}).length;
+      var full=svAnsweredQ(post.id), fullOld=svAnswered(post.id);
+      var keep=svDraft[dq.id+'#b']; delete svDraft[dq.id+'#b'];            /* 두 줄 문항 하나에서 둘째 줄만 비웁니다 */
+      var half=svAnsweredQ(post.id), halfOld=svAnswered(post.id);
+      svDraft[dq.id+'#b']=keep;
+      var need=svNeedKeys(post.id), oneKey=[dq.id+'|현재', dq.id+'|수강전'];
+      ok('🔴 [개수 표시] 최종 설문 배지는 필수 문항 기준(74) · 두 줄 문항은 1문항 · 판정용 줄 수(104/110)는 그대로',
+         full.n===reqN && full.tot===reqN && reqN===74 && half.n===73 && half.tot===74 &&
+         fullOld.tot===104 && halfOld.n===103 && need.length===110 &&
+         svKeysQCount(need)===80 && svKeysQCount(oneKey)===1 &&
+         stuScr21.indexOf('필수 문항 74/74')>=0 && stuScr21.indexOf('응답 104/104')<0,
+         '배지 「필수 문항 '+full.n+'/'+full.tot+'」 · 한 줄만 답한 두 줄 문항은 '+half.n+'/'+half.tot+' · 판정용 svAnswered '+fullOld.n+'/'+fullOld.tot+'(그대로) · 서버 줄 '+need.length+'줄 = 80문항');
+    })();
     /* 확인창을 거치지 않고 저장 부분만 그대로 시켜 봅니다 (실제 svSubmit 이 부르는 svDoSubmit 으로) */
     var sub1=svDoSubmit(post.id);
     var c1=DB.get('answers', function(a){return a.surveyId===post.id && a.studentId===SESS.me.id;}).length;
@@ -19680,7 +19725,7 @@ window.__protoCheck = function(){
     var keepVals={}; all50.forEach(function(a){ keepVals[a.qId]=a.val; });
     all50.slice(30).concat([all50[7]]).forEach(function(a){ DB.del('answers', a.id); });
     var part=stSurvey(W,'중간');
-    var partOk = part.indexOf('마저 보내기')>=0 && part.indexOf('응답 중 21개가 아직 서버에 올라가지 않았습니다')>=0 &&
+    var partOk = part.indexOf('마저 보내기')>=0 && part.indexOf('응답 중 21문항이 아직 서버에 올라가지 않았습니다')>=0 &&
                  part.indexOf('제출하기')<0 && part.indexOf('class="scale"')<0 && hasSubmitted(S2,W)===true;
     svResend(mid.id);
     var after=mineRows(), dup={}, dupN=0, same=true;
@@ -19690,7 +19735,7 @@ window.__protoCheck = function(){
     var one=mineRows()[3]; DB.del('answers', one.id);
     var drow=svDraftRow(mid.id), dkeep=JSON.parse(JSON.stringify(drow)); DB.del('sdraft', drow.id);
     var tell=stSurvey(W,'중간');
-    var tellOk = tell.indexOf('응답 중 1개가 올라가지 않았습니다')>=0 && tell.indexOf('교수님께 알려 주세요')>=0 && tell.indexOf('마저 보내기')<0;
+    var tellOk = tell.indexOf('응답 중 1문항이 올라가지 않았습니다')>=0 && tell.indexOf('교수님께 알려 주세요')>=0 && tell.indexOf('마저 보내기')<0;
     DB.add('sdraft', dkeep); svResend(mid.id);
     ok('🔴 [마저 보내기] — 판정 10경우 · 덜 올라간 때만 보임 · 누르면 빠진 줄만 채움(겹침 0 · 값 그대로)',
        T6.every(function(b){return b;}) && partOk && after.length===50 && dupN===0 && same &&
