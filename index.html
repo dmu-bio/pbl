@@ -15015,14 +15015,44 @@ function alBlocks(n, cid){
                 p100? (Math.round(p100.mean*10)/10)+'점' : '—'];
       })});
 
-    var sub = ss.filter(function(s){ return DB.one('peerTeam', function(p){ return p.round===rd && p.evaluator===s.id; }); });
-    var subM = ss.filter(function(s){ return DB.one('peerMember', function(p){ return p.round===rd && p.evaluator===s.id; }); });
-    out.push({t:'동료평가 제출 현황', type:'table', head:['구분','제출','미제출자'], w:[1800,1600,6238], rows:[
-      ['팀간 평가', sub.length+' / '+ss.length+'명',
-        ss.filter(function(s){ return sub.indexOf(s)<0; }).map(alSn).join(' · ') || '없음'],
-      ['팀내 평가', subM.length+' / '+ss.length+'명',
-        ss.filter(function(s){ return subM.indexOf(s)<0; }).map(alSn).join(' · ') || '없음']
-    ]});
+    /* 🟢 O-1235 — 제출 현황을 「앱의 평가 판정」과 같게 셉니다(감독판 profPeerWatch 와 같은 함수 재사용).
+       ▸ 주차 단위: 그 주차 발표팀(evalTargets) 중 몇 팀을 냈나 — 13·14주차는 따로 셉니다.
+       ▸ 팀내 평가 줄은 그 주차가 팀내를 받을 때만(4·8·14주차 = def.intra 또는 비합동).
+       ▸ 결석 체크(isAbsent) 학생은 미제출에서 빼고 「결석 제외」로 따로 적습니다.
+       ▸ 평가할 대상이 0명이면 미제출로 올리지 않고(해당 없음), 일부만 냈으면 「일부(낸 수/대상 수)」로 따로 적습니다. */
+    var absL = ss.filter(function(s){ return isAbsent(s.id, rd); });
+    var actL = ss.filter(function(s){ return !isAbsent(s.id, rd); });
+    function alStat(s, kind){
+      if(!s.teamId) return {need:0, got:0, none:false, noTeam:true};
+      var need, got={}, ids;
+      if(kind==='inter'){
+        var tg = evalTargets(def, s); need = tg.length;
+        ids = {}; tg.forEach(function(t){ ids[t.id]=1; });
+        DB.get('peerTeam', function(p){ return p.round===rd && p.evaluator===s.id && ids[p.teamId]; }).forEach(function(p){ got[p.teamId]=1; });
+      }else{
+        need = evalActiveMates(s.teamId, s.id, rd).length;
+        DB.get('peerMember', function(p){ return p.round===rd && p.evaluator===s.id; }).forEach(function(p){ got[p.studentId]=1; });
+      }
+      return {need:need, got:Object.keys(got).length, none:(need===0)};
+    }
+    function alPeerRows(kind, label){
+      var done=[], part=[], miss=[], na=0;
+      actL.forEach(function(s){
+        var d=alStat(s, kind);
+        if(d.noTeam){ miss.push(alSn(s)); return; }
+        if(d.none){ na++; return; }
+        if(d.got>=d.need) done.push(s);
+        else if(d.got>0) part.push(alSn(s)+' ('+d.got+'/'+d.need+')');
+        else miss.push(alSn(s));
+      });
+      var r=[[label, done.length+' / '+actL.length+'명'+(na? ' (해당 없음 '+na+'명)':''), miss.join(' · ') || '없음']];
+      if(part.length) r.push([label+' · 일부 제출', part.length+'명', part.join(' · ')]);
+      return r;
+    }
+    var peerRowsOut = alPeerRows('inter', '팀간 평가');
+    if(!def.joint || def.intra) peerRowsOut = peerRowsOut.concat(alPeerRows('intra', '팀내 평가'));
+    if(absL.length) peerRowsOut.push(['결석 제외', absL.length+'명', absL.map(alSn).join(' · ')]);
+    out.push({t:'동료평가 제출 현황', type:'table', head:['구분','인원','미제출자 · 일부 제출 · 결석 제외'], w:[1800,1600,6238], rows:peerRowsOut});
 
     out.push({t:'팀별 동료평가(팀간) 점수 — 절사 내역', type:'table', head:['팀','받은 평가','절사 내역','평균(100)'], w:[2600,1600,3838,1600],
       rows: evTeams.map(function(t){
