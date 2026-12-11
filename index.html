@@ -13724,7 +13724,7 @@ function discPublish(cid, key){
           teamNo: r.team? r.team.no : null, teamName: r.team? r.team.name : '',
           missing: r.missing.map(function(m){ return m.label; }),
           pen: r.pen||0, cut: Math.round((r.cut||0)*1000)/1000,
-          items: r.items.map(function(it){ return {label:it.label, where:it.where, full:it.full,
+          items: r.items.map(function(it){ return {k:it.k, label:it.label, where:it.where, full:it.full,
                     got:Math.round(it.got*1000)/1000, typed:!!it.typed}; })});
       });
     }
@@ -13886,6 +13886,9 @@ function stExamCard(key, label){
     '<div class="note">🔒 이 자리에는 <b>본인 점수만</b> 나옵니다. 다른 학생의 점수·석차는 공개되지 않습니다.</div></div>';
 }
 
+/* 출석이 아직 입력되지 않은 학생의 「최종 결과」 표시 — 반별 날짜 문구(새 서버 설정 없음) */
+var ATT_PENDING_NOTE = {F2:'12/14(월) 이후 반영'};
+function attPendingText(cid){ return ATT_PENDING_NOTE[cid] || '입력 후 반영'; }
 /* ---- 학생 화면 — 16주차 최종결과(본인 6분야 + 총합) ---- */
 function stFinalResult(){
   var me = SESS.me;
@@ -13900,22 +13903,29 @@ function stFinalResult(){
     r = {total:frow.total, pen:frow.pen||0, cut:frow.cut||0,
          team: frow.teamNo!=null? {no:frow.teamNo, name:frow.teamName} : null,
          missing: (frow.missing||[]).map(function(l){ return {label:l}; }),
-         items: (frow.items||[]).map(function(i){ return {label:i.label, where:i.where, full:i.full, got:i.got, typed:i.typed}; })};
+         items: (frow.items||[]).map(function(i){ return {k:i.k, label:i.label, where:i.where, full:i.full, got:i.got, typed:i.typed}; })};
   }else{ r = studentScore(me); sum = mkSum(); }
+  /* 출석이 아직 입력되지 않은 학생 — 「아직 없음」(빨강) 대신 중립 안내, 합계는 「출석 제외」로 */
+  var attP = null;
+  r.items.forEach(function(it){ if((it.k==='att' || (it.k==null && it.label==='출석')) && !it.typed) attP = it; });
+  var sumShown = attP? (sum - (Number(attP.full)||0)) : sum;
+  var missShown = attP? r.missing.filter(function(m){ return m.label!==attP.label; }) : r.missing;
   var body = r.items.map(function(it){
     return '<tr><td class="nw"><b>'+esc(it.label)+'</b> <span class="muted">'+esc(it.where)+'</span></td>'+
       '<td class="num">'+it.full+'</td>'+
-      '<td class="num tot">'+(it.typed? '<b>'+r1d(it.got)+'</b>' : '<span class="bg red">아직 없음</span>')+'</td></tr>';
+      '<td class="num tot">'+(it.typed? '<b>'+r1d(it.got)+'</b>'
+        : (it===attP? '<span class="bg gray">'+esc(attPendingText(cid))+'</span>' : '<span class="bg red">아직 없음</span>'))+'</td></tr>';
   }).join('');
   return '<div class="card"><h3>🎓 최종 결과 <span class="muted">— '+esc(me.name)+' 학생 본인</span></h3>'+
-    '<div class="note g" style="font-size:15px">총점 <b style="font-size:22px">'+r1d(r.total)+'</b> / '+sum+'점'+
+    '<div class="note g" style="font-size:15px">'+(attP? '출석 제외 합계' : '총점')+' <b style="font-size:22px">'+r1d(r.total)+'</b> / '+sumShown+'점'+
       (r.team? ' · 팀 '+esc(r.team.no+'팀 「'+r.team.name+'」') : '')+'</div>'+
-    (r.missing.length? '<div class="note a">아직 입력되지 않은 항목이 '+r.missing.length+'개 있습니다 ('+
-        esc(r.missing.map(function(m){return m.label;}).join(' · '))+') — 담당교수님이 마저 입력하면 총점이 올라갑니다.</div>':'')+
+    (attP? '<div class="note">출석은 '+(ATT_PENDING_NOTE[cid]? esc(ATT_PENDING_NOTE[cid].replace(' 반영',''))+' 더해져' : '입력된 뒤 더해져')+' 최종 점수가 됩니다.</div>' : '')+
+    (missShown.length? '<div class="note a">아직 입력되지 않은 항목이 '+missShown.length+'개 있습니다 ('+
+        esc(missShown.map(function(m){return m.label;}).join(' · '))+') — 담당교수님이 마저 입력하면 총점이 올라갑니다.</div>':'')+
     (r.pen? '<div class="note a">⚖️ 팀내 평가에 따른 감점 '+r.pen+'%가 반영되었습니다 (동료평가 몫에서 '+r1d(r.cut)+'점).</div>':'')+
     '<div class="scroll"><table><tr><th>분야</th><th class="num">배점</th><th class="num">받은 점수</th></tr>'+
     body+
-    '<tr class="alt"><td class="nw"><b>합계</b></td><td class="num"><b>'+sum+'</b></td>'+
+    '<tr class="alt"><td class="nw"><b>'+(attP? '출석 제외 합계' : '합계')+'</b></td><td class="num"><b>'+sumShown+'</b></td>'+
       '<td class="num tot"><b>'+r1d(r.total)+'</b></td></tr>'+
     '</table></div>'+
     '<div class="note">🔒 이 화면에는 <b>본인 점수만</b> 나옵니다. 발표평가(발표1·2·최종발표)는 팀 점수라 같은 팀원과 같습니다. '+
