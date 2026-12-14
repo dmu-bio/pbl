@@ -12238,6 +12238,7 @@ function admGrade(){
           '<td class="num">'+r.prof.toFixed(1)+'</td><td class="num">'+r.peer.toFixed(1)+'</td>'+
           '<td class="num"><b>'+r.total.toFixed(1)+'</b></td></tr>'; }).join('')+
       '</table></div>'+
+      teamPenNotes(cid).map(function(x){ return '<div class="note a">⚠️ '+esc(x)+' — 총점에 반영(교수·동료 칸은 감점 전 값)</div>'; }).join('')+
       (g.tie? '<div class="note r">⚠️ <b>'+g.tie[0]+'위와 '+g.tie[1]+'위가 동점입니다 ('+g.tie[2].toFixed(1)+') — 확정할 수 없습니다.</b><br>'+
         '⛔ 평균을 몰래 깎아 동점을 없애지 않습니다. 교수님이 판단해 사유를 적으셔야 합니다.</div>':'')+
       '<div class="btnrow" style="margin-top:8px">'+
@@ -12608,6 +12609,28 @@ function profRound100(teamId, round){
 }
 function evalRule(cid){ return DB.one('gradeRule', function(g){ return g.classId===cid; }); }
 
+/* ---- 팀 발표 점수 감점 ----
+   교수님이 확정한 경우만 서버 settings.teamPen[반][팀id][회차] = {ratio, reason} 에 기록합니다.
+   ratio 는 그 회차 팀 점수(100점 기준)에서 빼는 비율(%)입니다. 기록이 없으면 계산·화면은 전과 같습니다. */
+function teamPenOf(t, round){
+  var a = DB.d.settings && DB.d.settings.teamPen;
+  var p = t && a && a[t.classId] && a[t.classId][t.id] && a[t.classId][t.id][round];
+  var ratio = p ? Number(p.ratio) : 0;
+  return (ratio>0 && ratio<=100) ? {ratio:ratio, reason:String(p.reason||'')} : null;
+}
+function teamPenText(p){ return p ? (p.reason? p.reason+' ' : '')+'감점 '+r1d(p.ratio)+'%' : ''; }
+/* 교수 화면·출력물 아래 안내용 — 이 반의 감점 기록을 「팀 회차: 문구」로 (round 를 주면 그 회차만) */
+function teamPenNotes(cid, round){
+  var out=[];
+  DB.get('teams', function(t){ return t.classId===cid; }).sort(function(a,b){ return a.no-b.no; }).forEach(function(t){
+    MK_ITEMS.forEach(function(it){
+      var p = (it.round && (!round || it.round===round)) ? teamPenOf(t, it.round) : null;
+      if(p) out.push(t.no+'팀 「'+t.name+'」 '+it.label+': '+teamPenText(p));
+    });
+  });
+  return out;
+}
+
 /* ---- 회차 발표평가 점수 (100점 만점) = 교수 40% + 동료 60% ---- */
 /* ⚡ 같은 팀·회차를 한 화면에서 몇 십 번씩 다시 세지 않도록 잠깐 담아 둡니다.
    저장이 일어나면(DB.flush) 곧바로 버립니다 — 옛 값을 보여 주면 안 됩니다. */
@@ -12627,7 +12650,10 @@ function roundScore100(teamId, round){
   var has = !!p || q.n>0;
   var done = !!p && q.n>0;
   var score = (p? p.mean:0)*rule.profW/100 + (q.n? q.mean:0)*rule.peerW/100;
+  var tpen = teamPenOf(t, round), scoreRaw = score;
+  if(tpen) score = scoreRaw*(1-tpen.ratio/100);
   return (SC_CACHE[key] = {round:round, prof:p, peer:q, rule:rule, score:score,
+          scoreRaw:scoreRaw, tpen:tpen,
           has:has, done:done,
           lack: (!p && !q.n)? '교수평가·동료평가 모두 없음'
               : (!p? '교수평가가 아직 없습니다' : (!q.n? '동료평가가 아직 없습니다' : ''))});
@@ -12845,11 +12871,12 @@ function studentScore(st){
       if(r && r.done && pen>0){
         var s100 = (r.prof? r.prof.mean:0)*r.rule.profW/100
                  + (r.peer.n? r.peer.mean:0)*r.rule.peerW/100*(1-pen/100);
+        if(r.tpen) s100 *= 1-r.tpen.ratio/100;   /* 팀 발표 점수 감점은 위에서 다시 셈한 값에도 적용 */
         adj = s100/100*full;
       }
       items.push({k:it.k, label:it.label, where:it.where, full:full,
                   got: adj, raw: raw, cut: raw-adj, typed: !!(r&&r.done),
-                  kind:'auto', round:it.round, detail:r, pen:pen});
+                  kind:'auto', round:it.round, detail:r, pen:pen, tpen:(r&&r.done)? r.tpen:null});
     }
   });
   var total = items.reduce(function(a,b){ return a+b.got; }, 0);
@@ -13089,7 +13116,7 @@ function mkAutoPanel(cid){
       pres.rounds.filter(function(r){return r.has;}).map(function(r){
         return '<div class="hint"><b>'+esc(r.label)+'</b> · 동료평가 '+esc(r.peer.why)+
           (r.peer.n && !r.peer.trimmed? ' <span class="bg red">절사 없음</span>':'')+'<br>'+
-          '회차 점수 = 교수 '+r1d(r.prof? r.prof.mean:0)+' × '+r.rule.profW+'% + 동료 '+r1d(r.peer.n? r.peer.mean:0)+' × '+r.rule.peerW+'% = <b>'+r1d(r.score)+'점</b>'+
+          '회차 점수 = 교수 '+r1d(r.prof? r.prof.mean:0)+' × '+r.rule.profW+'% + 동료 '+r1d(r.peer.n? r.peer.mean:0)+' × '+r.rule.peerW+'% = <b>'+(r.tpen? r1d(r.scoreRaw)+'점 → '+esc(teamPenText(r.tpen))+' → ':'')+r1d(r.score)+'점</b>'+
           (r.done? '' : '<br><b class="">⚠️ '+esc(r.lack)+' — 이 회차는 아직 총점에 넣지 않았습니다.</b> 없는 쪽을 0점으로 세면 실제보다 낮게 나옵니다.')+
           '</div>'; }).join('')+
       '</div>';
@@ -13105,6 +13132,7 @@ function mkTotalPanel(cid){
     (done && sum===100
       ? '<div class="note g">✅ 모든 항목이 채워졌습니다. 아래가 최종 점수입니다 — 교수님이 확인하신 뒤 확정하십시오.</div>'
       : '<div class="note r">🔴 <b>아직 「최종」이 아닙니다.</b> 미입력 항목이 0점으로 들어가 있어 실제보다 낮게 나옵니다. 위 3번에서 마저 채워 주십시오.</div>')+
+    teamPenNotes(cid).map(function(x){ return '<div class="note a">⚠️ '+esc(x)+'</div>'; }).join('')+
     '<div class="scroll"><table><tr><th class="c">순위</th><th>이름 (학번)</th><th>팀</th>'+
     MK_ITEMS.map(function(it){ return '<th class="num nw">'+esc(it.label)+'<br><span class="muted">'+mkFullOf(it.k)+'</span></th>'; }).join('')+
     '<th class="num nw">팀내<br><span class="muted">감점</span></th>'+
@@ -13114,7 +13142,8 @@ function mkTotalPanel(cid){
         '<td class="nw">'+esc(r.st.name)+' <span class="muted">('+esc(r.st.no)+')</span></td>'+
         '<td class="nw muted">'+(r.team? esc(r.team.no+'팀 '+r.team.name):'팀 없음')+'</td>'+
         r.items.map(function(it){
-          return '<td class="num">'+(it.typed? r1d(it.got) : '<span class="bg red">—</span>')+'</td>'; }).join('')+
+          return '<td class="num">'+(it.typed? r1d(it.got) : '<span class="bg red">—</span>')+
+            (it.tpen? '<br><span class="bg red nw">감점 '+r1d(it.tpen.ratio)+'%</span>':'')+'</td>'; }).join('')+
         '<td class="num">'+(r.pen? '<span class="bg red">−'+r1d(r.cut)+'</span>':'<span class="muted">—</span>')+'</td>'+
         '<td class="num"><b>'+r1d(r.total)+'</b></td>'+
         '<td class="c nw">'+(r.missing.length? '<span class="bg red">'+r.missing.length+'개</span>':'<span class="muted">✅</span>')+'</td></tr>'; }).join('')+
@@ -13458,7 +13487,9 @@ function csvMarks(cid){
   liveStudents([cid]).map(studentScore).sort(function(a,b){return b.total-a.total;}).forEach(function(r){
     rows.push([r.st.name, r.st.no, r.st.classId, classProf(r.st.classId), r.team? (r.team.no+'팀 '+r.team.name):'팀 없음']
       .concat(r.items.map(function(it){ return it.typed? r1d(it.got):''; }))
-      .concat([r.pen? r.pen:'', r.cut? r1d(r.cut):'', r.penRow? r.penRow.reason:'',
+      .concat([r.pen? r.pen:'', r.cut? r1d(r.cut):'',
+               [r.penRow? r.penRow.reason:''].concat(r.items.filter(function(it){ return it.tpen; })
+                 .map(function(it){ return it.label+' '+teamPenText(it.tpen); })).filter(Boolean).join(' · '),
                r1d(r.total), r.missing.map(function(m){return m.label;}).join(' · ')]));
   });
   download('final_scores_'+cid+'.csv', rows);
@@ -13517,6 +13548,7 @@ function scClassSheet(cid){
       MK_ITEMS.map(function(it){ return '<th class="num">'+mkFullOf(it.k)+'</th>'; }).join('')+
       '<th class="num">'+sum+'</th><th></th></tr></thead>'+
     '<tbody>'+rows+'</tbody></table>'+
+    teamPenNotes(cid).map(function(x){ return '<div class="scnote">⚠️ '+esc(x)+'</div>'; }).join('')+
     scFoot(cid, '학생 '+ss.length+'명'+(sum!==100? ' · ⚠️ 배점 합계가 '+sum+'점입니다':''))+
     '</div></div>';
 }
@@ -13551,6 +13583,7 @@ function scOneSheet(cid, sid){
           (d.prof? ' <span class="dim">(교수 '+d.prof.n+'명 평균)</span>':'')+
           ' + 동료평가 '+r1d(d.peer.n? d.peer.mean:0)+' × '+d.rule.peerW+'%</div>'+
           '<div class="cal">동료평가 '+esc(d.peer.why)+'</div>'+
+          (it.tpen? '<div class="cal pen"><b>⚠️ '+esc(teamPenText(it.tpen))+'</b> — 교수·동료 합산 '+r1d(d.scoreRaw)+'점에서 감점한 팀 점수가 '+r1d(d.score)+'점입니다.</div>':'')+
           (it.pen? '<div class="cal pen"><b>⚖️ 팀내 평가 감점 '+it.pen+'%</b> — 동료평가 몫에서 '+r1d(it.cut)+'점 감점 (교수평가 몫은 그대로) → <b>'+r1d(it.got)+'점</b></div>':'');
       }
     }
@@ -13712,7 +13745,7 @@ function discPublish(cid, key){
       var rk = roundRanking(round, round===3 ? CIDS.slice() : [cid]);
       pubPut(cid, key, null, {list: rk.map(function(x){
         return {teamId:x.team.id, cls:x.team.classId, no:x.team.no, name:x.team.name,
-                score:Math.round(x.score*1000)/1000, rank:x.rank}; })});
+                score:Math.round(x.score*1000)/1000, rank:x.rank, tpen:x.tpen||undefined}; })});
     }else if(key==='mid' || key==='fin'){
       var full = mkFullOf(key);
       liveStudents([cid]).forEach(function(s){ pubPut(cid, key, s.id, {v: markGet(s.id, key), full: full}); });
@@ -13725,7 +13758,7 @@ function discPublish(cid, key){
           missing: r.missing.map(function(m){ return m.label; }),
           pen: r.pen||0, cut: Math.round((r.cut||0)*1000)/1000,
           items: r.items.map(function(it){ return {k:it.k, label:it.label, where:it.where, full:it.full,
-                    got:Math.round(it.got*1000)/1000, typed:!!it.typed}; })});
+                    got:Math.round(it.got*1000)/1000, typed:!!it.typed, tpen:it.tpen||undefined}; })});
       });
     }
   }finally{ DB.release(); }
@@ -13751,7 +13784,7 @@ function pubAtOf(cid, key){
 /* 학생 화면에서 읽는 쪽 — 순위표 줄을 roundRanking 과 같은 꼴로 */
 function pubRank(cid, key){
   var row = pubOne(cid, key, null); if(!row || !row.list) return null;
-  return row.list.map(function(x){ return {team:{id:x.teamId, classId:x.cls, no:x.no, name:x.name}, score:x.score, rank:x.rank, done:true}; });
+  return row.list.map(function(x){ return {team:{id:x.teamId, classId:x.cls, no:x.no, name:x.name}, score:x.score, rank:x.rank, done:true, tpen:x.tpen}; });
 }
 function discNotReady(what){
   return '<div class="card"><h3>'+esc(what)+'</h3><div class="note a">⏳ 공개는 되었지만 결과를 아직 <b>불러오지 못했습니다.</b> 화면을 새로 고쳐 보시고, 계속 안 보이면 담당교수님께 알려 주세요.</div></div>';
@@ -13812,7 +13845,7 @@ function roundRanking(round, cids){
   var teams = DB.get('teams', function(t){ return cids.indexOf(t.classId)>=0; });
   var arr = teams.map(function(t){
     var r = roundScore100(t.id, round);
-    return { team:t, score:r.score, done:r.done };
+    return { team:t, score:r.score, done:r.done, tpen:r.tpen };
   }).filter(function(x){ return x.done; });
   arr.sort(function(a,b){ return b.score - a.score; });
   arr.forEach(function(x,i){
@@ -13850,7 +13883,8 @@ function stRoundResultCard(round, key){
   }else{
     h += '<div class="note g" style="font-size:15px">우리 팀 <b>'+esc(t.no+'팀 「'+t.name+'」')+'</b><br>'+
       '총점 <b style="font-size:20px">'+r1d(mine.score)+'</b> / 100점 · '+
-      '순위 <b style="font-size:20px">'+mine.rank+'위</b> / '+rk.length+'팀</div>';
+      '순위 <b style="font-size:20px">'+mine.rank+'위</b> / '+rk.length+'팀'+
+      (mine.tpen? '<br>⚠️ <b>'+esc(teamPenText(mine.tpen))+'</b> 반영' : '')+'</div>';
   }
   /* 순위표 — 팀 총점만(개별 학생 점수·평가자 신원 없음) */
   h += '<div class="scroll"><table><tr><th class="c">순위</th>'+(joint?'<th class="c">반</th>':'')+
@@ -13903,7 +13937,7 @@ function stFinalResult(){
     r = {total:frow.total, pen:frow.pen||0, cut:frow.cut||0,
          team: frow.teamNo!=null? {no:frow.teamNo, name:frow.teamName} : null,
          missing: (frow.missing||[]).map(function(l){ return {label:l}; }),
-         items: (frow.items||[]).map(function(i){ return {k:i.k, label:i.label, where:i.where, full:i.full, got:i.got, typed:i.typed}; })};
+         items: (frow.items||[]).map(function(i){ return {k:i.k, label:i.label, where:i.where, full:i.full, got:i.got, typed:i.typed, tpen:i.tpen}; })};
   }else{ r = studentScore(me); sum = mkSum(); }
   /* 출석이 아직 입력되지 않은 학생 — 「아직 없음」(빨강) 대신 중립 안내, 합계는 「출석 제외」로 */
   var attP = null;
@@ -13923,6 +13957,8 @@ function stFinalResult(){
     (missShown.length? '<div class="note a">아직 입력되지 않은 항목이 '+missShown.length+'개 있습니다 ('+
         esc(missShown.map(function(m){return m.label;}).join(' · '))+') — 담당교수님이 마저 입력하면 총점이 올라갑니다.</div>':'')+
     (r.pen? '<div class="note a">⚖️ 팀내 평가에 따른 감점 '+r.pen+'%가 반영되었습니다 (동료평가 몫에서 '+r1d(r.cut)+'점).</div>':'')+
+    r.items.filter(function(it){ return it.tpen; }).map(function(it){
+      return '<div class="note a">⚠️ '+esc(it.label)+' — <b>'+esc(teamPenText(it.tpen))+'</b></div>'; }).join('')+
     '<div class="scroll"><table><tr><th>분야</th><th class="num">배점</th><th class="num">받은 점수</th></tr>'+
     body+
     '<tr class="alt"><td class="nw"><b>'+(attP? '출석 제외 합계' : '합계')+'</b></td><td class="num"><b>'+sumShown+'</b></td>'+
@@ -14205,7 +14241,7 @@ function intraPeerPreview(st){
   if(t){
     MK_ITEMS.filter(function(it){return it.kind==='auto';}).forEach(function(it){
       var r=roundScore100(t.id, it.round);
-      if(r.done) before += (r.peer.n? r.peer.mean:0)*r.rule.peerW/100/100*(Number(mk[it.k])||0);
+      if(r.done) before += (r.peer.n? r.peer.mean:0)*r.rule.peerW/100/100*(Number(mk[it.k])||0)*(r.tpen? 1-r.tpen.ratio/100 : 1);
     });
   }
   var j=intraJudge(st), pen=intraPenRow(st.id);
@@ -15902,6 +15938,7 @@ function scDocxClassBody(cid){
   out += dxTable(head, rows, w, {sz:15, align:{0:'center',2:'right',3:'right',4:'right',5:'right',6:'right',7:'right',8:'right'}});
   out += dxP('· 발표평가 세 회차(중간발표평가1·2·최종발표평가)는 팀 점수입니다 — 같은 팀원은 같은 점수를 받습니다.', {sz:15, color:'444444', before:60, after:20});
   out += dxP('· 「—」는 아직 입력되지 않은 항목입니다. 이 표는 등급이 아니며, 학점 판정은 담당교수님이 하십니다.', {sz:15, color:'444444', after:40});
+  teamPenNotes(cid).forEach(function(x){ out += dxP('· ⚠️ '+x, {sz:15, color:'8A1010', after:40}); });
   out += rpFootDocx(clsFull(cid)+' 최종 점수표');
   return out;
 }
@@ -15924,6 +15961,7 @@ function scCalcTextPlain(it){
     '= 교수평가 '+r1d(d.prof? d.prof.mean:0)+' × '+d.rule.profW+'%'+(d.prof? ' (교수 '+d.prof.n+'명 평균)':'')+
     ' + 동료평가 '+r1d(d.peer.n? d.peer.mean:0)+' × '+d.rule.peerW+'%\n'+
     '동료평가 '+d.peer.why;
+  if(it.tpen) s += '\n⚠️ '+teamPenText(it.tpen)+' — 교수·동료 합산 '+r1d(d.scoreRaw)+'점에서 감점한 팀 점수가 '+r1d(d.score)+'점';
   if(it.pen) s += '\n⚖️ 팀내 평가 감점 '+it.pen+'% — 동료평가 몫에서 '+r1d(it.cut)+'점 감점(교수평가 몫은 그대로) → '+r1d(it.got)+'점';
   return s;
 }
@@ -16063,6 +16101,7 @@ function teamScoreSheet(cid){
       '· 「발표 합계」 = 채점이 끝난 회차의 환산 점수를 더한 값(만점 '+pmax+'점 = '+f1+'+'+f2+'+'+f3+'). 채점이 덜 찬 회차는 「-」로 두고 합계·만점에서 뺐습니다.<br>'+
       '· 「순위」는 채점이 끝난 회차를 배점으로 가중한 평균(100점 기준) 순이라, 「발표 합계」(환산 점수 합)와 다른 기준입니다. 완전 동점이면 같은 순위로 「공동」이라 적습니다.<br>'+
       (rows.some(function(x){ return x.prov.r1||x.prov.r2||x.prov.r3; })? '· 「잠정」 = 교수가 직접·초안으로 넣은 점수나 평균으로 보충한 평가가 섞여 있어 아직 확정 전인 값입니다.<br>':'')+
+      teamPenNotes(cid).map(function(x){ return '· ⚠️ '+esc(x)+' — 회차 점수·합계·순위에 반영(교수·동료 평균은 감점 전 값)<br>'; }).join('')+
       '· 🔒 이 표에는 개별 학생 점수·평가자 신원이 들어 있지 않습니다.</div>'+
     scFoot(cid, '팀 '+rows.length+'개 · 이 표는 「팀」 점수입니다(학생 개인 총점은 개인 점수표)')+
     '</div></div>';
@@ -16090,6 +16129,7 @@ function teamScoreDocxBody(cid){
   out += dxP('· 회차 팀 점수는 교수평가 40% + 동료평가(팀간) 60%. 교수·동료 평균은 배점 가중 100점 기준 참고값입니다.', {sz:15, color:'444444', after:20});
   out += dxP('· 「발표 합계」는 채점이 끝난 회차의 환산 점수 합(만점 '+pmax+'). 순위는 회차를 배점으로 가중한 평균(100점 기준) 순이라 다른 기준이며, 완전 동점은 공동 순위입니다. 🔒 개별 학생 점수·평가자 신원은 들어 있지 않습니다. 등급이 아닙니다.', {sz:15, color:'444444', after:20});
   if(rows.some(function(x){ return x.prov.r1||x.prov.r2||x.prov.r3; })) out += dxP('· 「잠정」 = 교수가 직접·초안으로 넣은 점수나 평균으로 보충한 평가가 섞여 있어 확정 전인 값입니다.', {sz:15, color:'444444', after:40});
+  teamPenNotes(cid).forEach(function(x){ out += dxP('· ⚠️ '+x+' — 회차 점수·합계·순위에 반영(교수·동료 평균은 감점 전 값)', {sz:15, color:'8A1010', after:40}); });
   out += rpFootDocx(clsFull(cid)+' 팀 점수표');
   return out;
 }
@@ -16194,6 +16234,7 @@ function evalSummarySheet(round, cid){
       '· 동료(팀간)는 평가자 한 사람의 총점을 한 건으로 놓고, 5건 이상이면 최고 1·최저 1을 뺀 <b>절사평균</b>입니다.<br>'+
       '· <b>동료(팀내)는 참고값</b>입니다 — 팀 점수에 넣지 않습니다(무임승차 감점 판단에만 씁니다). 위 표는 팀 <b>평균</b>이고, 학생별 값은 아래에 있습니다.<br>'+
       (data.some(function(x){ return x.prov; })? '· 「잠정」 = 교수가 직접·초안으로 넣은 점수나 평균으로 보충한 평가가 섞여 있어 아직 확정 전인 팀입니다.<br>':'')+
+      teamPenNotes(cid, round).map(function(x){ return '· ⚠️ '+esc(x)+' — 발표점수(환산·100점 기준)에 반영<br>'; }).join('')+
       '· 🔒 누가 누구에게 몇 점을 줬는지(평가자 신원)는 어디에도 없습니다. 교수 전용 내부 자료입니다.</div>'+
     evalIntraHTML(round, cid)+
     '<div class="scnote" style="margin-top:10px"><b>■ 이 회차에 사용한 평가 루브릭</b> — 무엇을 어떤 기준으로 평가했는지</div>'+
@@ -16243,6 +16284,7 @@ function evalSummaryDocxBody(round, cid, pg){
   out += dxP('· 발표점수는 실제 배점 '+full+'점으로 환산했습니다(괄호가 100점 기준). 동료(팀간)는 5건 이상이면 최고 1·최저 1을 뺀 절사평균입니다.', {sz:15, color:'444444', before:60, after:20});
   out += dxP('· 동료(팀내)는 참고값이며 팀 점수에 넣지 않습니다(위 표는 팀 평균). 🔒 누가 누구에게 몇 점을 줬는지(평가자 신원)는 어디에도 없습니다.', {sz:15, color:'444444', after:20});
   if(data.some(function(x){ return x.prov; })) out += dxP('· 「잠정」 = 교수가 직접·초안으로 넣은 점수나 평균으로 보충한 평가가 섞여 있어 아직 확정 전인 팀입니다.', {sz:15, color:'444444', after:40});
+  teamPenNotes(cid, round).forEach(function(x){ out += dxP('· ⚠️ '+x+' — 발표점수(환산·100점 기준)에 반영', {sz:15, color:'8A1010', after:40}); });
 
   /* 팀내 동료평가 — 학생별 받은 점수 (평가자 익명) */
   out += dxP('팀내 동료평가 — 학생별 받은 점수 (100점 기준 · 팀 평균 대비 배율 · 🔒 평가자 익명)',
