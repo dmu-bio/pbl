@@ -592,6 +592,7 @@ tr.alt td{background:#f7f9fb}
 .ib-conf{border:1.5px solid var(--red);border-radius:8px;padding:10px;margin:8px 0;background:#fff}
 .ib-cf{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 .ib-cfb{background:var(--soft);border-radius:6px;padding:6px 9px;margin:4px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qrbox svg{max-width:100%;height:auto}
 .ib-barw{margin-top:12px}
 .ib-bar{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 0 4px}
 .ib-bar.fx{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,860px);z-index:60;padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 10px rgba(0,0,0,.14);border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0}
@@ -6004,7 +6005,7 @@ function viewAbout(){
       '<h3>앱 기능 <span class="muted">— 핵심</span></h3>'+
       '<div class="scroll"><table>'+
         '<tr><th class="c nw">No</th><th class="nw">기능</th><th>내용</th></tr>'+
-        '<tr><td class="c">1</td><td class="nw">팀 구성</td><td>대표 한 명이 팀원을 고르면 팀 완성 — 나머지 팀원은 별도 조작 없이 <b>자동 소속</b>(분반당 최대 8팀 · 1~3명).</td></tr>'+
+        '<tr><td class="c">1</td><td class="nw">팀 구성</td><td>담당교수가 팀을 구성 — 팀원은 별도 조작 없이 <b>자동 소속</b>(분반당 최대 8팀 · 1~3명).</td></tr>'+
         '<tr><td class="c">2</td><td class="nw">가주제 → 최종주제</td><td>팀당 가주제 3개 도출 → 튜터링 → 최종 1개로 압축.</td></tr>'+
         '<tr><td class="c">3</td><td class="nw">발표 · 평가</td><td>회차별 교수평가 + 동료평가.</td></tr>'+
         '<tr><td class="c">4</td><td class="nw">성적 확인</td><td>과정평가 결과를 학생이 직접 조회.</td></tr>'+
@@ -6103,7 +6104,7 @@ function todoBand(){
     var d0 = open.filter(function(d){return d.n===cur;})[0] || open[0];
     var w0 = wrow(d0.n);
     var dd = d0.due? dayDiff(protoToday(), d0.due.split(' ')[0]) : null;
-    return '<div class="note r"><b>📌 이번 주 할 일</b><br>'+d0.n+'주차 '+((d0.kind==='notice' && d0.survey)? esc(d0.survey)+'설문조사 — 미제출' : esc(d0.title)+' — 미제출')+
+    return '<div class="note r" style="display:flow-root"><b>📌 이번 주 할 일</b><br>'+d0.n+'주차 '+((d0.kind==='notice' && d0.survey)? esc(d0.survey)+'설문조사 — 미제출' : esc(d0.title)+' — 미제출')+
       /* 🔴 2026-10-01 — 마감이 지났는데 주차가 아직 열려 있으면 「D--1」로 찍히던 것을 「마감 지남」으로 */
       (dd!==null? ' ('+(dd===0?'오늘 마감':(dd<0?'마감 지남 · 아직 낼 수 있음':'D-'+dd))+')':'')+
       ' <button class="btn sm pri" style="float:right" onclick="go(\'week\',{n:'+d0.n+'})">바로 가기 →</button></div>';
@@ -6117,7 +6118,7 @@ function todoBand(){
   var hard = warn.filter(function(s){ var w=stuWarn(s);
     return w.indexOf('중복 학번')>=0 || w.indexOf('팀 없음')>=0; });
   var out='';
-  if(warn.length) out += '<div class="note '+(hard.length?'r':'a')+'"><b>'+(hard.length?'⚠️':'○')+
+  if(warn.length) out += '<div class="note '+(hard.length?'r':'a')+'" style="display:flow-root"><b>'+(hard.length?'⚠️':'○')+
     ' 명단에서 확인할 학생 '+warn.length+'명</b>'+
     ' <span class="muted">('+(hard.length? '중복 학번 · 팀 없음 포함':'동명이인 · 아직 로그인 안 함')+')</span>'+
     '<button class="btn sm '+(hard.length?'pri':'')+'" style="float:right" onclick="go(&#39;admin&#39;,{p:&#39;students&#39;})">명단 보기 →</button></div>';
@@ -6125,7 +6126,7 @@ function todoBand(){
   if(d4 && d4.kind==='eval'){
     var ss=DB.get('students',function(s){return s.classId===cid&&s.active!==false;});
     var no=ss.filter(function(s){return !DB.one('peerTeam',function(p){return p.round===d4.round&&p.evaluator===s.id;});});
-    if(no.length) out += '<div class="note a"><b>⚠️ '+cur+'주차 동료평가 미제출 '+no.length+'명</b>'+
+    if(no.length) out += '<div class="note a" style="display:flow-root"><b>⚠️ '+cur+'주차 동료평가 미제출 '+no.length+'명</b>'+
       '<button class="btn sm" style="float:right" onclick="go(\'week\',{n:'+cur+'})">명단 보기 →</button></div>';
   }
   return out || '<div class="note g">지금 급한 것은 없습니다.</div>';
@@ -7608,9 +7609,8 @@ function subFormHtml(t, tp, canWrite){
        subFld('조사 방법','sb_how',500,d.how,true)+
        subFld('참고한 자료','sb_refs',300,d.refs,false)+
        '<label class="f">파일 첨부 <span class="lim">선택</span></label>'+
-       '<div class="note"><b>여기는 자리만 있습니다.</b> 실제 파일 올리기는 <b>데이터베이스가 붙어야</b> 됩니다 — '+
-         '고른 파일은 저장되지 않습니다(파일 보관 기능은 없습니다).<br>'+
-         '<button class="btn sm" disabled style="margin-top:6px">파일 고르기 (아직 안 됩니다)</button></div>'+
+       '<div class="note"><b>이 앱에는 파일을 보관하는 기능이 없습니다.</b> '+
+         '여기에는 파일을 올릴 수 없고, 글 칸의 내용만 저장됩니다.</div>'+
        '<div class="btnrow" style="margin-top:10px">'+
          ((r&&r.done)? '<button class="btn fix" onclick="subDo(1)">✏️ 수정해 다시 제출하기</button>'
                      : '<button class="btn pri" onclick="subDo(1)">제출하기</button>')+
@@ -8702,7 +8702,7 @@ function weekProf(n, def){
     /* 🔴 7차 — 팀 현황을 맨 위에. 이 주차에 교수님이 가장 먼저 보셔야 할 것입니다 */
     h += '<div class="card"><h3>팀 현황 <span class="muted">— 한눈에</span></h3>';
     cids.forEach(function(cid){ h += profTeamSummary(cid); });
-    h += '<div class="note b" style="margin-top:8px">팀은 <b>학생 한 명이 팀원을 골라</b> 만듭니다. 고른 팀원은 아무것도 하지 않아도 그 팀에 들어갑니다. <b>남는 학생은 교수님이 [팀 관리]에서 기존 팀에 넣어</b> 주십니다.</div>'+
+    h += '<div class="note b" style="margin-top:8px">'+(TEAM_BY_PROF? '팀 구성(팀원 추가·삭제·새 팀)은 <b>담당교수님이 [팀 관리]에서</b> 합니다.' : '팀은 <b>학생 한 명이 팀원을 골라</b> 만듭니다. 고른 팀원은 아무것도 하지 않아도 그 팀에 들어갑니다. <b>남는 학생은 교수님이 [팀 관리]에서 기존 팀에 넣어</b> 주십니다.')+'</div>'+
       '<button class="btn pri" onclick="go(\'admin\',{p:\'teams\'})">팀 관리로 (넣기·빼기·승인)</button></div>';
     h += '<div class="card"><h3>가주제 열람</h3>';
     DB.get('teams', function(t){return cids.indexOf(t.classId)>=0;}).forEach(function(t){
@@ -8773,7 +8773,7 @@ function weekProf(n, def){
   if(n===15){
     /* 📝 기말고사 점수 입력(R11) + 📢 기말고사·3회차 발표평가 결과 공개(R9) */
     h += examInputCard('fin','기말고사',
-      '기말고사 점수는 여기서 입력합니다. 아래 버튼을 누르면 [최종 점수 계산] 화면의 기말고사 칸이 바로 열립니다. 저장하면 학생은 15주차에서 본인 점수만 봅니다.');
+      '기말고사 점수는 여기서 입력합니다. 아래 버튼을 누르면 [최종 점수 계산] 화면의 기말고사 칸이 바로 열립니다. 저장한 뒤 아래 [학생 공개]를 해야 학생이 15주차에서 본인 점수만 봅니다.');
     h += discloseControlCard('fin','기말고사 점수',
       '학생은 15주차에서 본인 기말고사 점수만 봅니다.');
     h += discloseControlCard('r3','3회차 발표평가 결과 (13·14주차)',
@@ -8811,12 +8811,12 @@ function saveTutor(teamId, round){
     var was = ex.done!==false;
     DB.set('tutoring', ex.id, patch);
     DB.log(was? '튜터링 기록 수정':'튜터링 기록 작성', round+'회차 · '+t.classId+'-'+t.no+' '+t.name);
-    toast(was? '수정해 저장했습니다.' : '저장했습니다. 이제 학생에게 보입니다.');
+    toast(was? '수정해 저장했습니다.' : '저장했습니다.');
   }else{
     patch.teamId=teamId; patch.round=round; patch.nextdate='';
     DB.add('tutoring', patch);
     DB.log('튜터링 기록 작성', round+'회차 · '+t.classId+'-'+t.no+' '+t.name);
-    toast('저장했습니다. 이제 학생에게 보입니다.');
+    toast('저장했습니다.');
   }
   tuOpen[teamId]=false;              /* 쓴 팀은 접어 다음 팀으로 */
   render();
@@ -9204,7 +9204,7 @@ function profTeamSummary(cid){
                ? ms.map(function(m){ return memLabel(t, m.st); }).join(' · ')
                : '<span class="muted">팀원이 없습니다</span>')+'</div></div>';
         }).join('')
-      : '<p class="muted">아직 만들어진 팀이 없습니다. 팀은 2주차(9/2)에 학생들이 만듭니다.</p>');
+      : '<p class="muted">아직 만들어진 팀이 없습니다. '+(TEAM_BY_PROF? '팀 구성은 담당교수님이 [팀 관리]에서 합니다.' : '팀은 2주차(9/2)에 학생들이 만듭니다.')+'</p>');
 }
 
 /* ==========================================================================
@@ -9385,11 +9385,11 @@ function profTutorPanel(n, def, cids){
     /* 🔴 16차 — 8팀을 「다 쓰면」 그때 출력이 이 화면의 주된 동작이 됩니다.
        그전까지 이 화면에서 하실 일은 「입력」이고, 출력은 다 쓴 뒤 한 번 하는 일입니다. */
     (allDone
-      ? '<div class="note" style="margin-top:8px">8팀을 모두 쓰셨습니다 — 이제 <b>일지를 뽑으시면</b> 됩니다.</div>'+
+      ? '<div class="note" style="margin-top:8px">'+teams.length+'팀을 모두 쓰셨습니다 — 이제 <b>일지를 뽑으시면</b> 됩니다.</div>'+
         '<div class="btnrow" style="margin-top:8px"><button class="btn pri full" onclick="tlOpen('+round+')">교수 튜터링 일지 출력 (A4 1장)</button></div>'
       : '<div class="note" style="margin-top:8px">팀마다 <b>[튜터링 입력]</b>을 눌러 그 자리에서 쓰시면 됩니다.<br>'+
         '자동으로 임시 저장되고, <b>[저장]</b>을 눌러야 일지에 들어갑니다.</div>');
-  if(!teams.length) h += '<p class="muted">아직 만들어진 팀이 없습니다. 팀은 2주차(9/2)에 학생들이 만듭니다.</p>';
+  if(!teams.length) h += '<p class="muted">아직 만들어진 팀이 없습니다. '+(TEAM_BY_PROF? '팀 구성은 담당교수님이 [팀 관리]에서 합니다.' : '팀은 2주차(9/2)에 학생들이 만듭니다.')+'</p>';
   h += teams.map(function(t){ return tuCard(t, n, def); }).join('');
   return h + '</div>';
 }
@@ -9450,7 +9450,7 @@ function tuCard(t, n, def){
       '<textarea id="tu_t_'+t.id+'" maxlength="1000" oninput="tuTouch(\''+t.id+'\','+round+')">'+esc(tu?tu.talk||'':'')+'</textarea>'+
       '<label class="f">지적·보완 사항 <span class="lim">500자 · 선택</span></label>'+
       '<textarea id="tu_f_'+t.id+'" maxlength="500" oninput="tuTouch(\''+t.id+'\','+round+')">'+esc(tu?tu.fix||'':'')+'</textarea>'+
-      '<label class="f">다음까지 할 일 <span class="req">*</span> <span class="lim">300자 — 학생이 가장 잘 보는 곳</span></label>'+
+      '<label class="f">다음까지 할 일 <span class="req">*</span> <span class="lim">300자</span></label>'+
       '<textarea id="tu_n_'+t.id+'" maxlength="300" oninput="tuTouch(\''+t.id+'\','+round+')">'+esc(tu?tu.next||'':'')+'</textarea>'+
       '<div class="btnrow" style="margin-top:8px">'+
         ((tu && tu.done!==false)
@@ -11345,9 +11345,9 @@ var DEMO = {
 function admDemo(){
   var on = !!DB.d.__demo;
   var h = '<div class="card"><h2>예시 데이터</h2>'+
-    '<div class="note r"><b>🔴 지금 이 앱에는 실제 수강생 '+DB.get('students').length+'명의 이름과 학번이 들어 있습니다.</b><br>'+
+    ((typeof PREVIEW!=='undefined'&&PREVIEW)? '<div class="note a"><b>미리보기의 학생 '+DB.get('students').length+'명은 모두 가짜 이름·학번입니다.</b><br>' : '<div class="note r"><b>🔴 지금 이 앱에는 실제 수강생 '+DB.get('students').length+'명의 이름과 학번이 들어 있습니다.</b><br>')+
     '화면을 눌러 보시려고 <b>가짜 팀·가짜 점수</b>를 채우는 버튼입니다. '+
-    '⛔ <b>가짜 학생을 새로 만들지는 않습니다</b> — 팀은 실제 학생을 나눠 배정합니다.</div>';
+    '⛔ <b>가짜 학생을 새로 만들지는 않습니다</b> — 팀은 명단의 학생을 나눠 배정합니다.</div>';
 
   h += '<div class="note '+(on?'a':'g')+'"><b>지금 상태: '+(on
       ? '예시 데이터가 채워져 있습니다'
@@ -11504,8 +11504,7 @@ function backToServerMode(){
 function admTeams(){
   var cids=visibleClasses();
   var h='<div class="card"><h2>팀 관리</h2>'+
-    '<p class="muted">팀은 <b>학생 한 명이 팀원을 골라</b> 만듭니다(2주차 · 9/2). '+
-    '여기서는 <b>현황을 보고, 남는 학생을 넣어</b> 주십니다.</p>'+
+    '<p class="muted">'+(TEAM_BY_PROF? '팀 구성(팀원 추가·삭제·새 팀)은 <b>담당교수님</b>이 여기서 합니다.' : '팀은 <b>학생 한 명이 팀원을 골라</b> 만듭니다(2주차 · 9/2). 여기서는 <b>현황을 보고, 남는 학생을 넣어</b> 주십니다.')+'</p>'+
     '<div class="note b">팀 수 상한 <b>'+teamCap()+'팀</b> · 팀당 <b>'+teamSizeText()+'</b> <span class="muted">(혼자도 한 팀)</span>'+
     (isSuper()? ' <span class="muted">— 상한은 [운영 설정]에서 바꾸십니다</span>':'')+'</div>';
   cids.forEach(function(cid){ h += admTeamBlock(cid); });
@@ -11527,7 +11526,7 @@ function admTeamBlock(cid){
 
   /* 🔴 폰(375px)에서 표를 쓰면 팀원 칸이 옆으로 밀려 안 보입니다.
      그래서 팀마다 한 덩어리로 세로로 쌓습니다. */
-  if(!ts.length) h += '<p class="muted">아직 만들어진 팀이 없습니다. 팀은 2주차(9/2)에 학생들이 만듭니다.</p>';
+  if(!ts.length) h += '<p class="muted">아직 만들어진 팀이 없습니다. '+(TEAM_BY_PROF? '팀 구성은 담당교수님이 [팀 관리]에서 합니다.' : '팀은 2주차(9/2)에 학생들이 만듭니다.')+'</p>';
   else h += ts.map(function(t){
     var ms=teamMembers(t.id), mk=teamCreator(t);
     var badN = (ms.length<TEAM_MIN), overN = teamSizeOver(ms.length);   /* 3명 초과(옛 4명 팀)는 막지 않고 경고만 */
@@ -11558,7 +11557,7 @@ function admTeamBlock(cid){
   if(free.length){
     h += '<div class="note a"><b>팀 없음 '+free.length+'명 — 팀에 넣어 주세요</b><br>'+
       '<span class="muted">팀은 <b>'+teamSizeText()+'</b>입니다(혼자 하는 팀도 됩니다). 팀이 없는 학생은 <b>3명 미만인 팀</b>에 넣거나, '+
-      '혼자 하겠다는 학생은 <b>본인이 팀 만들기</b>를 하게 해 주세요(팀 수 상한 '+teamCap()+'팀 확인). '+
+      (TEAM_BY_PROF? '혼자 하겠다는 학생은 아래 <b>교수가 팀 만들기</b>로 빈 팀을 만들어 넣어 주세요' : '혼자 하겠다는 학생은 <b>본인이 팀 만들기</b>를 하게 해 주세요')+'(팀 수 상한 '+teamCap()+'팀 확인). '+
       '정리가 안 될 때만 <b>'+TEAM_MAX+'명을 넘겨 넣을 수 있고</b>, 넘길 때는 확인창이 뜹니다.</span></div>';
     /* 기본으로 「인원이 가장 적은 팀」이 골라져 있게 — 교수님이 매번 고르지 않으시도록 */
     var thin=null, tmin=99;
@@ -12090,14 +12089,14 @@ function admAudit(){
 /* ---- 🔵 운영 설정 ---- */
 function admSettings(){
   var s=DB.d.settings;
-  return '<div class="card"><h2>운영 설정 <span class="muted">— 아직 확정되지 않은 규칙은 여기서 바꿔 끼웁니다</span></h2>'+
+  return '<div class="card"><h2>운영 설정</h2>'+
     '<label class="f">팀 수 상한 <span class="lim">강좌마다 몇 팀까지 만들 수 있는가 · 기본 8</span></label>'+
     '<input type="number" id="stMaxTeams" min="1" max="20" value="'+teamCap()+'" style="max-width:120px">'+
     '<button class="btn sm" style="margin-left:6px" onclick="saveMaxTeams()">저장</button>'+
     '<p class="muted">팀당 최대 '+TEAM_MAX+'명이면 25명은 <b>최소 9팀</b>이 필요합니다(8팀 = 24명까지). 상한이 8이면 1명이 남아 교수가 직접 넣어야 합니다. '+
-    '상한에 닿으면 학생 화면에 「이 강좌는 '+teamCap()+'팀이 모두 만들어졌습니다」가 뜨고 더 만들 수 없습니다.</p>'+
+    (TEAM_BY_PROF? '상한에 닿으면 [팀 관리]에서 새 팀을 더 만들 수 없습니다.</p>' : '상한에 닿으면 학생 화면에 「이 강좌는 '+teamCap()+'팀이 모두 만들어졌습니다」가 뜨고 더 만들 수 없습니다.</p>')+
     '<div class="note"><b>팀 편성 방식</b>은 2026-08-20 교수님 지시로 하나로 정해졌습니다 — '+
-    '<b>학생 한 명이 팀원을 골라 만들고</b>, 남는 학생은 <b>교수가 [팀 관리]에서 넣습니다</b>. '+
+    (TEAM_BY_PROF? '지금은 <b>담당교수가 [팀 관리]에서</b> 팀을 구성합니다(팀원 추가·삭제·새 팀). ' : '<b>학생 한 명이 팀원을 골라 만들고</b>, 남는 학생은 <b>교수가 [팀 관리]에서 넣습니다</b>. ')+
     '⛔ 학생이 두 번 이상 손대야 하는 절차는 만들지 않습니다.</div>'+
     '<div class="note">🔴 <b>13·14주차 교수평가는 교수 3명이 모두 그 주에 발표하는 팀 전부</b>를 평가합니다 (교수님 확정 · 2026-08-22). '+
       '팀 점수는 <b>세 분의 평균</b>입니다. ⛔ 선택지를 남겨 두지 않았습니다 — 잘못 건드리면 점수가 흔들립니다.</div>'+
@@ -12891,6 +12890,11 @@ function roundPts(st, round, v100, full, confirmed){
   return ni(withBase(roundKey(round), v100/100*full, full));
 }
 
+/* 발표평가 안내 문구(화면·출력물 공용) — 팀원끼리 점수가 달라질 수 있는 경우를 적습니다. 계산에는 쓰지 않습니다 */
+function presDiffNote(){
+  return '결석·평가 미완료·팀내 평가 감점이 있으면 팀원마다 점수가 다를 수 있습니다.'+(intOn()? ' 정수 반올림 때문에 1점 차이가 날 수도 있습니다.' : '');
+}
+
 /* ---- 학생 한 명의 최종 점수 ---- */
 function studentScore(st){
   var mk=MK(), t=teamOf(st), items=[];
@@ -13084,7 +13088,7 @@ function mkWeightBox(cid){
     (rule.profW===40 && rule.peerW===60
       ? '<div class="note g">✅ <b>교수평가 40% : 학생 동료평가 60%</b> — 교수님이 정해 주신 값입니다. 4·8·13·14주차 <b>세 회차 모두 같습니다</b>.</div>'
       : '<div class="note r">⚠️ <b>지금 '+rule.profW+' : '+rule.peerW+'로 되어 있습니다.</b> 교수님이 정하신 값은 <b>40 : 60</b>입니다.</div>')+
-    '<div class="note">🔴 <b>동료평가 60%는 「팀간 평가」만 셉니다.</b> 「팀내 평가」(같은 팀원끼리 주는 기여도 점수)는 <b>모으기만 하고 점수 계산에 넣지 않습니다</b> — 쓰임이 아직 정해지지 않았습니다.</div>'+
+    '<div class="note">🔴 <b>동료평가 60%는 「팀간 평가」만 셉니다.</b> 「팀내 평가」(같은 팀원끼리 주는 기여도 점수)는 <b>팀 점수에 넣지 않습니다</b>. 다만 팀 평균에 크게 못 미치는 학생은 교수가 확인해 [적용]한 경우에만 <b>동료평가 몫에서 감점</b>합니다(아래 팀내 평가 감점).</div>'+
     '<div class="note">🔴 <b>학생 평가는 최고 1개·최저 1개를 빼고 평균</b>을 냅니다(악의적인 점수를 막기 위해). '+
     '단 받은 평가가 <b>'+TRIM_MIN+'건보다 적으면 자르지 않습니다</b> — 4건에서 둘을 빼면 2건만 남아 한두 사람이 팀 점수를 정하게 됩니다.</div>'+
     (canEdit(cid)? '<div class="btnrow"><button class="btn sm" onclick="tweakRule(\''+rule.id+'\',\'profW\',-10)">교수 −10%</button>'+
@@ -13693,7 +13697,7 @@ function scOneSheet(cid, sid){
       '<td class="num tot"><b>'+r1d(r.total)+'</b></td><td class="how dim">항목 점수를 그대로 더한 값입니다</td></tr>'+
     '</tbody></table>'+
     '<div class="scnote"><b>이 점수표를 읽는 법</b><br>'+
-      '· 발표평가 세 회차(중간발표평가1·2·최종발표평가)는 <b>팀 점수</b>입니다. 같은 팀원은 같은 점수를 받습니다.<br>'+
+      '· 발표평가 세 회차(중간발표평가1·2·최종발표평가)는 <b>팀 점수를 바탕으로</b> 합니다. '+presDiffNote()+'<br>'+
       '· 발표평가 점수는 <b>교수평가 40% + 학생 동료평가 60%</b>로 만듭니다.<br>'+
       '· 학생 동료평가는 <b>가장 높은 점수 1개와 가장 낮은 점수 1개를 빼고</b> 평균을 냅니다(받은 평가가 '+TRIM_MIN+'건 이상일 때).<br>'+
       '· 출석·중간고사·기말고사는 담당교수가 직접 넣은 점수입니다.<br>'+
@@ -14053,7 +14057,7 @@ function stFinalResult(){
     '<tr class="alt"><td class="nw"><b>'+(attP? '출석 제외 합계' : '합계')+'</b></td><td class="num"><b>'+sumShown+'</b></td>'+
       '<td class="num tot"><b>'+r1d(r.total)+'</b></td></tr>'+
     '</table></div>'+
-    '<div class="note">🔒 이 화면에는 <b>본인 점수만</b> 나옵니다. 발표평가(발표1·2·최종발표)는 팀 점수라 같은 팀원과 같습니다. '+
+    '<div class="note">🔒 이 화면에는 <b>본인 점수만</b> 나옵니다. 발표평가(발표1·2·최종발표)는 팀 점수를 바탕으로 합니다. '+presDiffNote()+' '+
       '다른 학생의 점수·석차는 공개되지 않습니다.<br>'+
       '⛔ 이 점수는 <b>학점(A+·A·B…)이 아닙니다.</b> 학점은 담당교수님이 따로 판정하십니다.</div></div>';
 }
@@ -16025,7 +16029,7 @@ function scDocxClassBody(cid){
       .concat([String(r1d(r.total)), r.team? (r.team.no+'팀 '+r.team.name) : '팀 없음']);
   });
   out += dxTable(head, rows, w, {sz:15, align:{0:'center',2:'right',3:'right',4:'right',5:'right',6:'right',7:'right',8:'right'}});
-  out += dxP('· 발표평가 세 회차(중간발표평가1·2·최종발표평가)는 팀 점수입니다 — 같은 팀원은 같은 점수를 받습니다.', {sz:15, color:'444444', before:60, after:20});
+  out += dxP('· 발표평가 세 회차(중간발표평가1·2·최종발표평가)는 팀 점수를 바탕으로 합니다. '+presDiffNote(), {sz:15, color:'444444', before:60, after:20});
   out += dxP('· 「—」는 아직 입력되지 않은 항목입니다. 이 표는 등급이 아니며, 학점 판정은 담당교수님이 하십니다.', {sz:15, color:'444444', after:40});
   teamPenNotes(cid).forEach(function(x){ out += dxP('· ⚠️ '+x, {sz:15, color:'8A1010', after:40}); });
   out += rpFootDocx(clsFull(cid)+' 최종 점수표');
@@ -16083,7 +16087,7 @@ function scDocxOneBody(cid, sid){
   });
   rows.push(['합계', String(sum), String(r1d(r.total)), '항목 점수를 그대로 더한 값입니다.']);
   out += dxTable(head, rows, w, {sz:16, align:{1:'right',2:'right'}});
-  out += dxP('· 발표평가(발표1·2·최종발표)는 팀 점수라 같은 팀원과 같습니다. 이 점수는 학점(A+·A·B…)이 아닙니다.', {sz:15, color:'444444', before:60, after:40});
+  out += dxP('· 발표평가(발표1·2·최종발표)는 팀 점수를 바탕으로 합니다. '+presDiffNote()+' 이 점수는 학점(A+·A·B…)이 아닙니다.', {sz:15, color:'444444', before:60, after:40});
   out += rpFootDocx('이 종이에는 '+st.name+' 학생의 점수만 들어 있습니다');
   return out;
 }
@@ -18047,14 +18051,14 @@ function admQR(){
   return '<div class="card"><h3>학생 접속 QR</h3>'+
     '<p class="muted">강의실 화면에 띄워 두시면 학생들이 폰으로 찍어 바로 들어옵니다. '+
     '주소를 불러 주지 않으셔도 됩니다.</p>'+
-    '<div style="text-align:center;margin:14px 0">'+big+'</div>'+
+    '<div class="qrbox" style="text-align:center;margin:14px 0">'+big+'</div>'+
     '<div class="kv">'+
       '<span class="k">주소</span><span><b>'+esc(APP_URL)+'</b></span>'+
       '<span class="k">로그인</span><span>[학생]을 고르고 <b>이름 + 학번</b>을 넣으면 들어옵니다. '+
         '<span class="muted">비밀번호도 회원가입도 없습니다.</span></span>'+
     '</div>'+
-    '<div class="note a">⚠️ <b>아직 올리지 않은 주소입니다.</b> 배포 전에는 이 QR을 찍어도 열리지 않습니다. '+
-      '(설계서 G-1 — 조직 <b>dmu-bio</b>에 저장소 <b>pbl</b>을 만들어 올린 뒤에 쓸 수 있습니다.)</div>'+
+    (IS_DEPLOY? '' : '<div class="note a">⚠️ <b>아직 올리지 않은 주소입니다.</b> 배포 전에는 이 QR을 찍어도 열리지 않습니다. '+
+      '(설계서 G-1 — 조직 <b>dmu-bio</b>에 저장소 <b>pbl</b>을 만들어 올린 뒤에 쓸 수 있습니다.)</div>')+
     '<div class="menu">'+
       '<button class="btn pri" onclick="qrFull()">🔍 크게 띄우기 (강의실 화면용)</button>'+
       '<button class="btn" onclick="window.print()">인쇄</button>'+
