@@ -3112,7 +3112,7 @@ var SURVEYDEF_MID = {
    "from": "2026-10-21",
    "to": "2026-10-21",
    "intro": [
-    "◦ 이 설문은 성적과 무관합니다. 느낀 그대로 솔직하게 응답해 주시기 바랍니다.",
+    "◦ 적은 답의 내용은 성적에 반영되지 않습니다. 느낀 그대로 솔직하게 응답해 주시기 바랍니다.",
     "◦ 정답이 없는 문항이므로, 평소 자신의 모습을 그대로 응답해 주시기 바랍니다.",
     "◦ 응답은 수업 개선과 교육 연구에 통계로만 쓰며, 개인을 알 수 없게 다룹니다."
    ],
@@ -5496,7 +5496,7 @@ function subAllDone(teamId){ if(researchNeedsPick(teamId)) return false; var c=s
 /* 한 제출함 저장 — 화면과 자체 점검기가 「같은 함수」를 씁니다
    (눈으로 본 것과 검사한 것이 어긋나는 사고를 막습니다) */
 function subSave(teamId, topicId, data, wantDone, byName, seenRev){
-  if(!teamId) return {msg:'팀이 없습니다. 2주차에서 팀을 먼저 만들어 주세요.'};
+  if(!teamId) return {msg: TEAM_BY_PROF? '팀이 없습니다. 팀 구성은 담당교수님이 합니다.' : '팀이 없습니다. 2주차에서 팀을 먼저 만들어 주세요.'};
   var hit = teamTopics(teamId).filter(function(x){return x.id===topicId;});
   if(!hit.length) return {msg:'그 가주제를 찾지 못했습니다. 2주차를 먼저 확인해 주세요.'};
   /* 마감 뒤에는 학생 저장을 함수 단에서도 막습니다 (화면만 감추면 뚫립니다) */
@@ -6929,7 +6929,7 @@ function svSubmit(svId){
     toast('⛔ '+svAttnMsg);
     render(); svScrollTo('#svCard'); return;
   }
-  APP.confirm('설문을 제출합니다.\n\n· 제출한 뒤에는 고칠 수 없습니다\n· 응답은 성적에 반영되지 않습니다\n'+
+  APP.confirm('설문을 제출합니다.\n\n· 제출한 뒤에는 고칠 수 없습니다\n· 적은 답의 내용은 성적에 반영되지 않습니다.\n'+
     '· 제출을 누른 뒤 화면 맨 위의 「보내는 중…」 표시가 사라질 때까지 이 화면을 닫지 마십시오\n\n진행할까요?', function(){
     if(!svDoSubmit(svId)){ render(); return; }
     toast('설문을 제출했습니다. 「보내는 중…」 표시가 사라질 때까지 닫지 마십시오.');
@@ -7089,7 +7089,7 @@ function stMyTeam(t, st){
     h += '<div class="muted">'+(
         t.ok ? '✅ <b>교수 승인이 끝나 수정할 수 없습니다.</b> 바꿀 것이 있으면 담당교수님께 말씀하세요.'
       : (wState(2)==='마감' ? '⬛ <b>2주차가 마감되어 수정할 수 없습니다.</b> 담당교수님께 말씀하세요.'
-      : '이 팀을 <b>만든 사람</b>만 수정할 수 있습니다. 바꿀 것이 있으면 만든 사람이나 담당교수님께 말씀하세요.'))+'</div>';
+      : (TEAM_BY_PROF? '지금은 팀 정보를 고칠 수 없습니다. 바꿀 것이 있으면 담당교수님께 말씀하세요.' : '이 팀을 <b>만든 사람</b>만 수정할 수 있습니다. 바꿀 것이 있으면 만든 사람이나 담당교수님께 말씀하세요.')))+'</div>';
   return h + '</div>';
 }
 
@@ -7216,7 +7216,7 @@ function teamSaveEdit(tid){
 function stTeamNameEdit(t, st){
   var h = '<div class="card"><h3>✏️ 팀 이름 수정</h3>'+
     '<p class="muted">팀 <b>이름</b>과 <b>이름의 뜻</b>만 고칩니다. '+
-    '팀원 추가·삭제는 여기서 하지 않습니다 — 그것은 <b>팀을 만든 사람</b>의 [팀 수정하기]에서 합니다.</p>'+
+    (TEAM_BY_PROF? '팀원 추가·삭제는 <b>담당교수님</b>이 합니다.</p>' : '팀원 추가·삭제는 여기서 하지 않습니다 — 그것은 <b>팀을 만든 사람</b>의 [팀 수정하기]에서 합니다.</p>')+
     '<div class="kv">'+
       '<span class="k">지금 팀</span><span><b>'+esc(t.name)+'</b> ('+t.no+'팀)</span>'+
     '</div>'+
@@ -7442,7 +7442,7 @@ function subRefresh(){
 function stResearch(){
   var t=teamOf(SESS.me);
   if(!t) return '<div class="card"><h3>조사 자료 제출</h3>'+
-    '<div class="note a">먼저 <b>2주차</b>에서 팀을 만들어야 합니다. 제출은 팀 단위입니다.</div>'+
+    '<div class="note a">'+(TEAM_BY_PROF? '아직 소속된 팀이 없습니다. 팀 구성은 <b>담당교수님</b>이 합니다. 제출은 팀 단위입니다.' : '먼저 <b>2주차</b>에서 팀을 만들어야 합니다. 제출은 팀 단위입니다.')+'</div>'+
     '<button class="btn pri" onclick="go(\'week\',{n:2})">2주차로 가기</button></div>';
 
   var all=teamTopics(t.id);
@@ -7608,9 +7608,6 @@ function subFormHtml(t, tp, canWrite){
        subFld('필요성','sb_need',500,d.need,true)+
        subFld('조사 방법','sb_how',500,d.how,true)+
        subFld('참고한 자료','sb_refs',300,d.refs,false)+
-       '<label class="f">파일 첨부 <span class="lim">선택</span></label>'+
-       '<div class="note"><b>이 앱에는 파일을 보관하는 기능이 없습니다.</b> '+
-         '여기에는 파일을 올릴 수 없고, 글 칸의 내용만 저장됩니다.</div>'+
        '<div class="btnrow" style="margin-top:10px">'+
          ((r&&r.done)? '<button class="btn fix" onclick="subDo(1)">✏️ 수정해 다시 제출하기</button>'
                      : '<button class="btn pri" onclick="subDo(1)">제출하기</button>')+
@@ -12100,7 +12097,7 @@ function admSettings(){
     '⛔ 학생이 두 번 이상 손대야 하는 절차는 만들지 않습니다.</div>'+
     '<div class="note">🔴 <b>13·14주차 교수평가는 교수 3명이 모두 그 주에 발표하는 팀 전부</b>를 평가합니다 (교수님 확정 · 2026-08-22). '+
       '팀 점수는 <b>세 분의 평균</b>입니다. ⛔ 선택지를 남겨 두지 않았습니다 — 잘못 건드리면 점수가 흔들립니다.</div>'+
-          '<div class="chk"><input type="checkbox" '+(s.midFeedback?'checked':'')+' onchange="DB.d.settings.midFeedback=this.checked;DB.flush()"><span>'+WK_MID+'주차 「팀별 중간 피드백」을 쓴다 <span class="muted">(⏸️ 교수님 확인 대기 — 필요 없다고 하시면 만들지 않습니다)</span></span></div>'+
+          '<div class="chk"><input type="checkbox" '+(s.midFeedback?'checked':'')+' onchange="DB.d.settings.midFeedback=this.checked;DB.flush()"><span>'+WK_MID+'주차 「팀별 중간 피드백」을 쓴다</span></div>'+
     '<div class="chk"><input type="checkbox" '+(s.showGrade?'checked':'')+' onchange="DB.d.settings.showGrade=this.checked;DB.flush()"><span>점수를 학생에게 공개한다 <span class="muted">(기본 비공개)</span></span></div>'+
     '<div class="note a">⚠️ 위 두 칸(중간 피드백·점수 공개)은 <b>지금 화면에 아무 영향이 없습니다</b>. 점수 공개는 각 주차 화면의 <b>[학생 공개]</b>에서 합니다.</div></div>';
 }
@@ -12892,7 +12889,7 @@ function roundPts(st, round, v100, full, confirmed){
 
 /* 발표평가 안내 문구(화면·출력물 공용) — 팀원끼리 점수가 달라질 수 있는 경우를 적습니다. 계산에는 쓰지 않습니다 */
 function presDiffNote(){
-  return '결석·평가 미완료·팀내 평가 감점이 있으면 팀원마다 점수가 다를 수 있습니다.'+(intOn()? ' 정수 반올림 때문에 1점 차이가 날 수도 있습니다.' : '');
+  return '결석·평가 미완료·팀내 평가 감점이 있으면 팀원마다 점수가 다를 수 있습니다.'+(intOn()? ' 정수 반올림 때문에 1~2점 차이가 날 수도 있습니다.' : '');
 }
 
 /* ---- 학생 한 명의 최종 점수 ---- */
@@ -13066,7 +13063,7 @@ function mkTable(){
       : '<div class="note r">⚠️ <b>배점 합계가 '+sum+'점입니다 — 100점이 아닙니다.</b> 총점이 100점 만점으로 나오지 않습니다. 아래에서 맞춰 주십시오.</div>')+
     '<div class="scroll"><table><tr><th>항목</th><th class="c">주차</th><th class="num">배점</th><th>넣는 법</th>'+(edit?'<th class="c">고치기</th>':'')+'</tr>'+
     MK_ITEMS.map(function(it){
-      return '<tr><td class="nw"><b>'+esc(it.label)+'</b>'+(it.added? ' <span class="bg red">추가 항목</span>':'')+'</td>'+
+      return '<tr><td class="nw"><b>'+esc(it.label)+'</b>'+'</td>'+
         '<td class="c nw">'+esc(it.where)+'</td>'+
         '<td class="num"><b>'+(Number(m[it.k])||0)+'</b></td>'+
         '<td>'+(it.kind==='input'? '교수가 아래 3번에서 <b>일괄 입력</b>' : '루브릭 점수에서 <b>자동 계산</b> (교수 40 : 동료 60)')+'</td>'+
@@ -13076,8 +13073,6 @@ function mkTable(){
     '<tr><td class="nw"><b>합계</b></td><td></td><td class="num"><b>'+sum+'</b></td><td colspan="'+(edit?2:1)+'">'+(sum===100?'✅ 100점':'⚠️ 100점이 아닙니다')+'</td></tr>'+
     '</table></div>'+
     (edit? '<div class="btnrow" style="margin-top:8px"><button class="btn sm" onclick="mkReset()">교수님 지시값으로 되돌리기</button></div>':'')+
-    '<div class="note r">🔴 <b>중간고사·기말고사 입력 화면은 추가로 넣은 것입니다 — 교수님 확인이 필요합니다.</b><br>'+
-    '교수님 지시에는 출석 입력만 있었습니다. 그런데 중간고사 10점·기말고사 15점을 넣을 곳이 없으면 <b>총점 100점이 나오지 않습니다.</b> 그래서 같은 화면에 함께 두었습니다.</div>'+
     '</div>';
 }
 
@@ -13185,7 +13180,7 @@ function mkInputPanel(cid){
 function mkAutoPanel(cid){
   var teams = DB.get('teams', function(t){ return t.classId===cid; }).sort(function(a,b){ return a.no-b.no; });
   if(!teams.length) return '<div class="card"><h3>4. 발표평가 자동 계산</h3>'+
-    '<div class="note">아직 팀이 없습니다. 2주차에서 팀이 만들어지면 여기에 나옵니다.</div></div>';
+    '<div class="note">아직 팀이 없습니다. '+(TEAM_BY_PROF? '[팀 관리]에서 팀을 구성하면' : '2주차에서 팀이 만들어지면')+' 여기에 나옵니다.</div></div>';
   var h='<div class="card"><h3>4. 발표평가 자동 계산 <span class="muted">— 교수 40 : 동료 60 · 절사 내역까지</span></h3>'+
     '<div class="note">🔴 <b>계산 과정을 그대로 적어 둡니다.</b> 학기말에 학생이 물으면 이 줄을 그대로 보여 주시면 됩니다.</div>';
   teams.forEach(function(t){
@@ -16135,7 +16130,7 @@ function rpConv(v100, k){
 }
 /* 100점 기준 팀 점수 표시 */
 function rpScore(v){ return (v==null)? '-' : ni(v); }
-function rpIntNote(){ return intOn()? ' 반올림으로 개인 점수표와 1점 차이가 날 수 있습니다.' : ''; }
+function rpIntNote(){ return intOn()? ' 반올림으로 개인 점수표와 1~2점 차이가 날 수 있습니다.' : ''; }
 function rpBaseNote(){ return (baseScoreOf('r1')||baseScoreOf('r2')||baseScoreOf('r3'))? ' 환산 점수는 '+BASE_MARK+'입니다.' : ''; }
 /* 🟢 수정 E — 이 팀·회차에 「교수가 직접/초안으로 넣은 값」이나 「평균으로 보충한 값」(data.manual)이 섞여 있으면 잠정 */
 function rpProvisional(teamId, round){
@@ -21766,12 +21761,12 @@ window.__protoCheck = function(){
          '팀내 평가를 만점으로 '+added.length+'건 넣어 봤지만 팀 점수가 '+Math.round(was*10)/10+'에서 그대로였습니다');
     })();
 
-    /* 15-18. 「추가 항목 — 교수님 확인 필요」 표시가 붙어 있는가 */
+    /* 15-18. 낡은 「추가 항목 — 확인 필요」 표시가 남아 있지 않은가 (중간·기말은 정식 입력 항목) */
     (function(){
       mkCid='F2'; var fh2=admFinal(); mkCid=null;
-      ok('⚠️ 중간·기말 입력은 「추가 항목 — 교수님 확인 필요」로 표시',
-         fh2.indexOf('추가 항목')>=0 && fh2.indexOf('추가로 넣은 것입니다 — 교수님 확인이 필요합니다')>=0,
-         '교수님 지시에는 출석 입력만 있었습니다 — 표시 없이 두면 지시받은 것으로 오해합니다');
+      ok('중간·기말 입력에 낡은 「추가 항목 — 확인 필요」 표시가 없음',
+         fh2.indexOf('추가 항목')<0 && fh2.indexOf('추가로 넣은 것입니다')<0 && fh2.indexOf('중간고사')>=0 && fh2.indexOf('기말고사')>=0,
+         '중간·기말고사는 배점표의 정식 입력 항목입니다');
     })();
 
     /* 15-19. 학생은 최종 점수 계산·점수표에 들어올 수 없음 */
