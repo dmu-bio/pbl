@@ -12205,11 +12205,12 @@ function calcGrades(cid){
          (옛 코드는 항목 점수 하나하나를 놓고 잘라 교수님 지시와 달랐습니다) */
     var pres = teamPresent100(t.id);
     return {t:t, prof:pres.prof, peer:pres.peer, rounds:pres.rounds,
-            total:intOn()? ni(pres.score) : Math.round(pres.score*10)/10};
-  }).sort(function(a,b){return b.total-a.total;});
+            total:intOn()? ni(pres.score) : Math.round(pres.score*10)/10,
+            dec:Math.round(pres.score*10)/10};
+  }).sort(function(a,b){return b.total-a.total || b.dec-a.dec;});
   /* 동점 확인 */
   var tie=null;
-  for(var i=1;i<rows.length;i++) if(rows[i].total===rows[i-1].total && rows[i].total>0) tie=[i,i+1,rows[i].total];
+  for(var i=1;i<rows.length;i++) if(rows[i].dec===rows[i-1].dec && rows[i].dec>0) tie=[i,i+1,rows[i].dec];
   return {rule:rule, rows:rows, tie:tie};
 }
 function admGrade(){
