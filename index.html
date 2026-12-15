@@ -12236,10 +12236,10 @@ function admGrade(){
       g.rows.map(function(r,i){
         return '<tr><td class="c">'+(i+1)+'</td><td class="nw">'+esc(r.t.no+'팀 '+r.t.name)+'</td>'+
           '<td class="num">'+r.prof.toFixed(1)+'</td><td class="num">'+r.peer.toFixed(1)+'</td>'+
-          '<td class="num"><b>'+r.total.toFixed(1)+'</b></td></tr>'; }).join('')+
+          '<td class="num"><b>'+nf(r.total)+'</b></td></tr>'; }).join('')+
       '</table></div>'+
       teamPenNotes(cid).map(function(x){ return '<div class="note a">⚠️ '+esc(x)+' — 총점에 반영(교수·동료 칸은 감점 전 값)</div>'; }).join('')+
-      (g.tie? '<div class="note r">⚠️ <b>'+g.tie[0]+'위와 '+g.tie[1]+'위가 동점입니다 ('+g.tie[2].toFixed(1)+') — 확정할 수 없습니다.</b><br>'+
+      (g.tie? '<div class="note r">⚠️ <b>'+g.tie[0]+'위와 '+g.tie[1]+'위가 동점입니다 ('+nf(g.tie[2])+') — 확정할 수 없습니다.</b><br>'+
         '⛔ 평균을 몰래 깎아 동점을 없애지 않습니다. 교수님이 판단해 사유를 적으셔야 합니다.</div>':'')+
       '<div class="btnrow" style="margin-top:8px">'+
       '<button class="btn" onclick="csvGrade(\''+cid+'\')">엑셀(CSV)로 내려받기</button>'+
@@ -12424,7 +12424,7 @@ var CSVDEF = {
 function csvGrade(cid){
   var g=calcGrades(cid);
   var rows=[['순위','강좌','담당교수','팀번호','팀명','교수평가','동료평가(보정)','총점']];
-  g.rows.forEach(function(r,i){ rows.push([i+1, cid, classProf(cid), r.t.no, r.t.name, r.prof.toFixed(1), r.peer.toFixed(1), r.total.toFixed(1)]); });
+  g.rows.forEach(function(r,i){ rows.push([i+1, cid, classProf(cid), r.t.no, r.t.name, r.prof.toFixed(1), r.peer.toFixed(1), nf(r.total)]); });
   download('team_scores_'+cid+'.csv', rows);
 }
 /* 🗂 파일 단추의 순서 — 위 표에 적힌 차례 그대로이되, 설문 원자료(sv 칸이 있는 것)끼리는
@@ -12836,6 +12836,60 @@ function baseTeam100(s100, round){
 }
 var BASE_MARK = '기본점수 포함';
 
+/* ---- 정수 성적 ----
+   settings.intScore 가 있을 때만 씁니다. 없으면 계산·화면은 전과 같습니다.
+   총점은 첫째 자리 값을 반올림하되 95·90·85·80 선을 새로 넘으면 버립니다.
+   항목은 합이 총점이 되도록 소수부가 큰 것부터 1을 더합니다(같으면 3회차 먼저, 1회차 먼저).
+   교수·동료 평가 입력값과 저장 자료는 바꾸지 않고, 보여 주는 값만 정수입니다. */
+function intOn(){ return !!(DB.d.settings && DB.d.settings.intScore); }
+function ni(x){ return intOn()? Math.floor(x+0.5+1e-9) : r1d(x); }
+function nf(x){ return intOn()? String(ni(x)) : x.toFixed(1); }
+function gradeBand(v){ return [80,85,90,95].filter(function(c){ return v>=c-1e-9; }).length; }
+function intTotal(T){ var t=Math.floor(T+0.5+1e-9); return gradeBand(t)>gradeBand(T)? Math.floor(T+1e-9) : t; }
+function intSplit(vals, target){
+  var out=vals.map(function(v){ return Math.floor(v+1e-9); });
+  var order=vals.map(function(v,i){ return {i:i, f:v-Math.floor(v+1e-9)}; })
+    .sort(function(a,b){ return Math.abs(a.f-b.f)<1e-6? a.i-b.i : b.f-a.f; });
+  var left=target-out.reduce(function(a,b){ return a+b; },0), k;
+  for(k=0; left>0 && order.length; k++, left--) out[order[k%order.length].i]++;
+  for(k=order.length-1; left<0 && k>=0; k--){ if(out[order[k].i]>0){ out[order[k].i]--; left++; } }
+  return out;
+}
+function intApply(items, T){
+  var total=intTotal(r1h(T)), need=total;
+  items.forEach(function(i){ i.dec=i.got; if(i.kind!=='auto'){ i.got=Math.floor(i.got+0.5+1e-9); need-=i.got; } });
+  var groups=[ items.filter(function(i){ return i.kind==='auto' && i.k==='r3'; }),
+               items.filter(function(i){ return i.kind==='auto' && i.k!=='r3'; }) ];
+  var sums=intSplit(groups.map(function(g){ return r1h(g.reduce(function(a,i){ return a+i.dec; },0)); }), need);
+  groups.forEach(function(g,n){
+    var v=intSplit(g.map(function(i){ return r1h(i.dec); }), sums[n]);
+    g.forEach(function(i,j){ i.got=v[j]; });
+  });
+  return total;
+}
+/* 정수 성적일 때 점수표의 계산 설명 — 중간 소수값 없이 사유만 적습니다 */
+function intHow(it){
+  if(it.kind==='input') return it.typed? '담당교수가 직접 넣은 점수입니다.' : '아직 입력되지 않았습니다.';
+  var who = it.absent? '결석('+(it.excused?'공결':'무단')+')' : (it.miss? '평가 미완료(동료평가 미제출)' : '');
+  var s;
+  if(it.absent && it.absPending) s = who+' — 담당교수가 점수를 확정하기 전입니다.';
+  else if(who) s = who+' — 팀 점수의 '+r1d(it.absent? it.absRatio : it.missRatio)+'% 인정';
+  else if(!it.detail || !it.detail.done) return '아직 점수가 없습니다.';
+  else s = '팀 발표평가 점수(교수평가 '+it.detail.rule.profW+'% + 동료평가 '+it.detail.rule.peerW+'%)를 배점으로 환산';
+  if(it.tpen) s += ' · '+teamPenText(it.tpen);
+  if(it.pen) s += ' · 팀내 평가 감점 '+it.pen+'% 반영';
+  if(it.base) s += ' · '+BASE_MARK;
+  return s;
+}
+/* 결석·평가 미완료 화면의 배점 환산 — 확정된 값은 그 학생의 성적표 값과 같게 */
+function roundPts(st, round, v100, full, confirmed){
+  if(intOn() && confirmed){
+    var it=studentScore(st).items.filter(function(x){ return x.round===round; })[0];
+    if(it) return it.got;
+  }
+  return ni(withBase(roundKey(round), v100/100*full, full));
+}
+
 /* ---- 학생 한 명의 최종 점수 ---- */
 function studentScore(st){
   var mk=MK(), t=teamOf(st), items=[];
@@ -12907,6 +12961,7 @@ function studentScore(st){
   });
   var total = items.reduce(function(a,b){ return a+b.got; }, 0);
   if(based) total = r1h(total);
+  if(intOn()) total = intApply(items, total);
   var missing = items.filter(function(i){ return !i.typed; });
   var cut = items.reduce(function(a,b){ return a+(b.cut||0); }, 0);
   return {st:st, team:t, items:items, total:total, missing:missing, full:mkSum(),
@@ -13137,13 +13192,13 @@ function mkAutoPanel(cid){
         return '<tr><td class="nw">'+esc(r.label)+(r.done?'':' <span class="bg red">덜 참</span>')+'</td>'+
           '<td class="num">'+(r.prof? r1d(r.prof.mean)+' <span class="muted">('+r.prof.n+'명)</span>':'<span class="muted">없음</span>')+'</td>'+
           '<td class="num">'+(r.peer.n? r1d(r.peer.mean):'<span class="muted">없음</span>')+'</td>'+
-          '<td class="num">'+r1d(r.score)+'</td>'+
-          '<td class="num"><b>'+r1d(r.score/100*r.full)+'</b> / '+r.full+'</td></tr>'; }).join('')+
+          '<td class="num">'+ni(r.score)+'</td>'+
+          '<td class="num"><b>'+ni(withBase(r.key, r.score/100*r.full, r.full))+'</b> / '+r.full+(baseScoreOf(r.key)? ' <span class="muted">('+BASE_MARK+')</span>':'')+'</td></tr>'; }).join('')+
       '</table></div>'+
       pres.rounds.filter(function(r){return r.has;}).map(function(r){
         return '<div class="hint"><b>'+esc(r.label)+'</b> · 동료평가 '+esc(r.peer.why)+
           (r.peer.n && !r.peer.trimmed? ' <span class="bg red">절사 없음</span>':'')+'<br>'+
-          '회차 점수 = 교수 '+r1d(r.prof? r.prof.mean:0)+' × '+r.rule.profW+'% + 동료 '+r1d(r.peer.n? r.peer.mean:0)+' × '+r.rule.peerW+'% = <b>'+(r.tpen? r1d(r.scoreRaw)+'점 → '+esc(teamPenText(r.tpen))+' → ':'')+r1d(r.score)+'점</b>'+
+          '회차 점수 = 교수 '+r1d(r.prof? r.prof.mean:0)+' × '+r.rule.profW+'% + 동료 '+r1d(r.peer.n? r.peer.mean:0)+' × '+r.rule.peerW+'% = <b>'+(r.tpen? ni(r.scoreRaw)+'점 → '+esc(teamPenText(r.tpen))+' → ':'')+ni(r.score)+'점</b>'+(intOn()? ' (반올림)':'')+
           (r.done? '' : '<br><b class="">⚠️ '+esc(r.lack)+' — 이 회차는 아직 총점에 넣지 않았습니다.</b> 없는 쪽을 0점으로 세면 실제보다 낮게 나옵니다.')+
           '</div>'; }).join('')+
       '</div>';
@@ -13171,7 +13226,7 @@ function mkTotalPanel(cid){
         r.items.map(function(it){
           return '<td class="num">'+((it.typed||it.base)? r1d(it.got) : '<span class="bg red">—</span>')+
             (it.tpen? '<br><span class="bg red nw">감점 '+r1d(it.tpen.ratio)+'%</span>':'')+'</td>'; }).join('')+
-        '<td class="num">'+(r.pen? '<span class="bg red">−'+r1d(r.cut)+'</span>':'<span class="muted">—</span>')+'</td>'+
+        '<td class="num">'+(r.pen? '<span class="bg red">−'+ni(r.cut)+'</span>':'<span class="muted">—</span>')+'</td>'+
         '<td class="num"><b>'+r1d(r.total)+'</b></td>'+
         '<td class="c nw">'+(r.missing.length? '<span class="bg red">'+r.missing.length+'개</span>':'<span class="muted">✅</span>')+'</td></tr>'; }).join('')+
     '</table></div>'+
@@ -13204,7 +13259,7 @@ function mkSpread(list){
             '<td><span style="display:inline-block;height:12px;background:var(--ink);width:'+Math.round(n/mx*100)+'%"></span> '+
             (done.length? Math.round(n/done.length*100):0)+'%</td></tr>'; }).join('')+
         '<tr><td class="nw"><b>합계</b></td><td class="c"><b>'+done.length+'명</b></td>'+
-        '<td class="muted">평균 '+r1d(vals.reduce(function(a,b){return a+b;},0)/done.length)+'점 · '+
+        '<td class="muted">평균 '+ni(vals.reduce(function(a,b){return a+b;},0)/done.length)+'점 · '+
         '최고 '+r1d(Math.max.apply(null,vals))+' · 최저 '+r1d(Math.min.apply(null,vals))+' (만점 '+full+')</td></tr>'+
         '</table></div>'+
         (done.length<list.length? '<div class="note">⚠️ 아직 덜 찬 학생 '+(list.length-done.length)+'명은 분포에서 뺐습니다 — 낮게 나와 그림이 일그러집니다.</div>':'')
@@ -13293,12 +13348,12 @@ function mkAbsentPanel(cid){
       }else if(info.ok){
         recCell  = r1d(rec.score)+(info.over?' <span class="muted">(추천)</span>':'');
         var curScore = info.score;
-        ctrlCell = '<b>'+r1d(curScore)+'</b> <span class="muted">('+r1d(withBase(roundKey(e.round), curScore/100*full, full))+' / '+full+')</span>'+
+        ctrlCell = '<b>'+r1d(curScore)+'</b> <span class="muted">('+roundPts(e.st, e.round, curScore, full, true)+' / '+full+')</span>'+
           (ed? ' <button class="btn sm" onclick="absCancelUI(\''+e.st.id+'\','+e.round+')">취소</button>':'');
         stateCell= '<span class="bg green">✅ 확정</span>'+(info.over?'<br><span class="muted">직접 수정</span>':'')+
           (info.by?'<br><span class="muted">'+esc(info.by)+'</span>':'');
       }else{
-        recCell  = '<b>'+r1d(rec.score)+'</b> <span class="muted">('+r1d(withBase(roundKey(e.round), rec.score/100*full, full))+' / '+full+')</span>';
+        recCell  = '<b>'+r1d(rec.score)+'</b> <span class="muted">('+roundPts(e.st, e.round, rec.score, full, false)+' / '+full+')</span>';
         if(ed){
           ctrlCell = '<input type="text" inputmode="decimal" id="absin_'+e.st.id+'_'+e.round+'" value="'+r1d(rec.score)+'" '+
             'style="width:64px;text-align:center;padding:6px"> <span class="muted">/100</span><br>'+
@@ -13369,13 +13424,13 @@ function mkMissSection(cid, ed){
     }else if(info.ok){
       recCell  = r1d(rec.score)+(info.over?' <span class="muted">(추천)</span>':'');
       var curScore = info.score;
-      ctrlCell = '<b>'+r1d(curScore)+'</b> <span class="muted">('+r1d(withBase(roundKey(e.round), curScore/100*full, full))+' / '+full+')</span>'+
+      ctrlCell = '<b>'+r1d(curScore)+'</b> <span class="muted">('+roundPts(e.st, e.round, curScore, full, true)+' / '+full+')</span>'+
         (ed? ' <button class="btn sm" onclick="missCancelUI(\''+e.st.id+'\','+e.round+')">취소</button>':'');
       stateCell= '<span class="bg green">✅ 확정</span>'+(info.over?'<br><span class="muted">직접 수정</span>':'')+
         (info.by?'<br><span class="muted">'+esc(info.by)+'</span>':'')+
         (e.nowComplete? '<br><span class="bg amber">이후 제출 완료</span>':'');
     }else{
-      recCell  = '<b>'+r1d(rec.score)+'</b> <span class="muted">('+r1d(withBase(roundKey(e.round), rec.score/100*full, full))+' / '+full+')</span>';
+      recCell  = '<b>'+r1d(rec.score)+'</b> <span class="muted">('+roundPts(e.st, e.round, rec.score, full, false)+' / '+full+')</span>';
       if(ed){
         ctrlCell = '<input type="text" inputmode="decimal" id="missin_'+e.st.id+'_'+e.round+'" value="'+r1d(rec.score)+'" '+
           'style="width:64px;text-align:center;padding:6px"> <span class="muted">/100</span><br>'+
@@ -13513,8 +13568,8 @@ function csvMarks(cid){
   var rows=[head];
   liveStudents([cid]).map(studentScore).sort(function(a,b){return b.total-a.total;}).forEach(function(r){
     rows.push([r.st.name, r.st.no, r.st.classId, classProf(r.st.classId), r.team? (r.team.no+'팀 '+r.team.name):'팀 없음']
-      .concat(r.items.map(function(it){ return it.typed? r1d(it.got):''; }))
-      .concat([r.pen? r.pen:'', r.cut? r1d(r.cut):'',
+      .concat(r.items.map(function(it){ return (it.typed||it.base)? r1d(it.got):''; }))
+      .concat([r.pen? r.pen:'', r.cut? ni(r.cut):'',
                [r.penRow? r.penRow.reason:''].concat(r.items.filter(function(it){ return it.tpen; })
                  .map(function(it){ return it.label+' '+teamPenText(it.tpen); })).filter(Boolean).join(' · '),
                r1d(r.total), r.missing.map(function(m){return m.label;}).join(' · ')]));
@@ -13615,6 +13670,7 @@ function scOneSheet(cid, sid){
       }
     }
     if(it.base) how += '<div class="cal">'+BASE_MARK+' <b>'+r1d(it.got)+'점</b></div>';
+    if(intOn()) how = esc(intHow(it));
     return '<tr><td class="nw"><b>'+esc(it.label)+'</b><br><span class="dim">'+esc(it.where)+'</span></td>'+
       '<td class="num">'+it.full+'</td>'+
       '<td class="num tot">'+((it.typed||it.base)? '<b>'+r1d(it.got)+'</b>' : '—')+'</td>'+
@@ -13624,7 +13680,7 @@ function scOneSheet(cid, sid){
     '<table class="tlmeta"><tr>'+
       '<td class="k">팀</td><td class="v">'+(r.team? esc(r.team.no+'팀 「'+r.team.name+'」'):'팀 없음')+'</td>'+
       '<td class="k">총점</td><td class="v"><b>'+r1d(r.total)+' / '+sum+'</b></td></tr></table>'+
-    (r.pen? '<div class="scwarn">⚖️ <b>팀내 평가에 따른 감점 '+r.pen+'%가 적용되었습니다</b> — 동료평가 몫에서 모두 '+r1d(r.cut)+'점.<br>'+
+    (r.pen? '<div class="scwarn">⚖️ <b>팀내 평가에 따른 감점 '+r.pen+'%가 적용되었습니다</b> — 동료평가 몫에서 모두 '+ni(r.cut)+'점.<br>'+
         '<b>사유</b> '+esc(r.penRow? r.penRow.reason:'')+' <span class="dim">('+esc(r.penRow? r.penRow.by:'')+' · '+esc(r.penRow? r.penRow.at:'')+')</span></div>':'')+
     (r.missing.length? '<div class="scwarn">⚠️ 아직 입력되지 않은 항목이 '+r.missing.length+'개 있습니다 ('+esc(r.missing.map(function(m){return m.label;}).join(' · '))+') — <b>확정 전 중간 출력본</b>입니다.</div>':'')+
     '<table class="sct one">'+
@@ -13773,7 +13829,7 @@ function discPublish(cid, key){
       var rk = roundRanking(round, round===3 ? CIDS.slice() : [cid]);
       pubPut(cid, key, null, {list: rk.map(function(x){
         return {teamId:x.team.id, cls:x.team.classId, no:x.team.no, name:x.team.name,
-                score:Math.round(baseTeam100(x.score, round)*1000)/1000, base:baseScoreOf(key)>0||undefined, rank:x.rank, tpen:x.tpen||undefined}; })});
+                score:intOn()? ni(baseTeam100(x.score, round)) : Math.round(baseTeam100(x.score, round)*1000)/1000, base:baseScoreOf(key)>0||undefined, rank:x.rank, tpen:x.tpen||undefined}; })});
     }else if(key==='mid' || key==='fin'){
       var full = mkFullOf(key);
       liveStudents([cid]).forEach(function(s){ pubPut(cid, key, s.id, {v: markGet(s.id, key), full: full}); });
@@ -13784,7 +13840,7 @@ function discPublish(cid, key){
         pubPut(cid, key, s.id, {total:Math.round(r.total*1000)/1000, sum:sum,
           teamNo: r.team? r.team.no : null, teamName: r.team? r.team.name : '',
           missing: r.missing.map(function(m){ return m.label; }),
-          pen: r.pen||0, cut: Math.round((r.cut||0)*1000)/1000,
+          pen: r.pen||0, cut: intOn()? ni(r.cut||0) : Math.round((r.cut||0)*1000)/1000,
           items: r.items.map(function(it){ return {k:it.k, label:it.label, where:it.where, full:it.full,
                     got:Math.round(it.got*1000)/1000, typed:!!it.typed, base:it.base||undefined, tpen:it.tpen||undefined}; })});
       });
@@ -13911,7 +13967,7 @@ function stRoundResultCard(round, key){
     h += '<div class="note a">우리 팀은 아직 이 회차 채점이 <b>완료되지 않아</b> 순위에 들어가 있지 않습니다.</div>';
   }else{
     h += '<div class="note g" style="font-size:15px">우리 팀 <b>'+esc(t.no+'팀 「'+t.name+'」')+'</b><br>'+
-      '총점 <b style="font-size:20px">'+r1d(mine.score)+'</b> / 100점 · '+
+      '총점 <b style="font-size:20px">'+ni(mine.score)+'</b> / 100점 · '+
       '순위 <b style="font-size:20px">'+mine.rank+'위</b> / '+rk.length+'팀'+
       (mine.tpen? '<br>⚠️ <b>'+esc(teamPenText(mine.tpen))+'</b> 반영' : '')+'</div>';
   }
@@ -13923,7 +13979,7 @@ function stRoundResultCard(round, key){
       return '<tr'+(us?' class="alt"':'')+'><td class="c"><b>'+x.rank+'</b></td>'+
         (joint?'<td class="c nw">'+esc(x.team.classId)+'</td>':'')+
         '<td class="nw">'+esc(x.team.no+'팀 「'+x.team.name+'」')+(us?' <b>★ 우리 팀</b>':'')+'</td>'+
-        '<td class="num">'+r1d(x.score)+'</td></tr>';
+        '<td class="num">'+ni(x.score)+'</td></tr>';
     }).join('')+'</table></div>'+
     '<div class="note">🔒 팀 <b>총점과 순위만</b> 공개됩니다. 교수·동료가 매긴 세부 점수, 누가 몇 점을 줬는지는 <b>공개되지 않습니다.</b></div>'+
     '</div>';
@@ -13945,7 +14001,7 @@ function stExamCard(key, label){
     (v==null
       ? '<div class="note a">아직 점수가 <b>입력되지 않았습니다.</b> 담당교수님이 입력하면 여기에 나타납니다.</div>'
       : '<div class="note g" style="font-size:15px">'+esc(me.name)+' 학생 · '+esc(label)+' '+
-          '<b style="font-size:22px">'+r1d(v)+'</b> / '+full+'점</div>')+
+          '<b style="font-size:22px">'+ni(v)+'</b> / '+full+'점</div>')+
     '<div class="note">🔒 이 자리에는 <b>본인 점수만</b> 나옵니다. 다른 학생의 점수·석차는 공개되지 않습니다.</div></div>';
 }
 
@@ -13985,7 +14041,7 @@ function stFinalResult(){
     (attP? '<div class="note">출석은 '+(ATT_PENDING_NOTE[cid]? esc(ATT_PENDING_NOTE[cid].replace(' 반영',''))+' 더해져' : '입력된 뒤 더해져')+' 최종 점수가 됩니다.</div>' : '')+
     (missShown.length? '<div class="note a">아직 입력되지 않은 항목이 '+missShown.length+'개 있습니다 ('+
         esc(missShown.map(function(m){return m.label;}).join(' · '))+') — 담당교수님이 마저 입력하면 총점이 올라갑니다.</div>':'')+
-    (r.pen? '<div class="note a">⚖️ 팀내 평가에 따른 감점 '+r.pen+'%가 반영되었습니다 (동료평가 몫에서 '+r1d(r.cut)+'점).</div>':'')+
+    (r.pen? '<div class="note a">⚖️ 팀내 평가에 따른 감점 '+r.pen+'%가 반영되었습니다 (동료평가 몫에서 '+ni(r.cut)+'점).</div>':'')+
     r.items.filter(function(it){ return it.tpen; }).map(function(it){
       return '<div class="note a">⚠️ '+esc(it.label)+' — <b>'+esc(teamPenText(it.tpen))+'</b></div>'; }).join('')+
     '<div class="scroll"><table><tr><th>분야</th><th class="num">배점</th><th class="num">받은 점수</th></tr>'+
@@ -14246,7 +14302,7 @@ function mkIntraPanel(cid){
         (pen? '<span class="bg red">적용됨 '+pen.rate+'%</span>' : '<span class="bg red">제안 '+j.suggest+'%</span>')+
         (j.confirm? ' <span class="bg red">교수 확인 필수</span>':'')+
         '<div class="hint">'+esc(j.why)+'<br>'+
-          '동료평가 <b>'+r1d(peerPart.before)+'점</b> → '+(pen? pen.rate : j.suggest)+'% 감점 → <b>'+r1d(peerPart.after)+'점</b> '+
+          '동료평가 <b>'+ni(peerPart.before)+'점</b> → '+(pen? pen.rate : j.suggest)+'% 감점 → <b>'+ni(peerPart.after)+'점</b> '+
           '<span class="muted">(발표평가 세 회차의 동료평가분 합계 기준)</span></div>'+
         (pen
           ? '<div class="note">적용: '+esc(pen.by)+' · '+esc(pen.at)+'<br><b>사유</b> '+esc(pen.reason)+'</div>'+
@@ -15973,6 +16029,7 @@ function scDocxClassBody(cid){
 }
 /* ---- 학생 개인 한 장 — 🔒 그 학생 본인 점수만 ---- */
 function scCalcTextPlain(it){
+  if(intOn()) return intHow(it);
   return scCalcTextBody(it) + (it.base? '\n'+BASE_MARK+' '+r1d(it.got)+'점' : '');
 }
 function scCalcTextBody(it){
@@ -16007,7 +16064,7 @@ function scDocxOneBody(cid, sid){
     dxP(st.name+' ('+st.no+') · '+(r.team? (r.team.no+'팀 「'+r.team.name+'」') : '팀 없음')+' · 총점 '+r1d(r.total)+' / '+sum,
         {sz:18, align:'center', color:'444444', rule:true, after:120})+
     rpDemoWarnDocx();
-  if(r.pen) out += dxP('⚖️ 팀내 평가에 따른 감점 '+r.pen+'%가 적용되었습니다 — 동료평가 몫에서 '+r1d(r.cut)+'점. 사유: '+
+  if(r.pen) out += dxP('⚖️ 팀내 평가에 따른 감점 '+r.pen+'%가 적용되었습니다 — 동료평가 몫에서 '+ni(r.cut)+'점. 사유: '+
         (r.penRow? r.penRow.reason : '')+' ('+(r.penRow? r.penRow.by:'')+' · '+(r.penRow? r.penRow.at:'')+')',
         {sz:16, color:'8A1010', after:100});
   if(r.missing.length) out += dxP('⚠️ 아직 입력되지 않은 항목 '+r.missing.length+'개: '+
@@ -16063,7 +16120,14 @@ function scDownloadAllOnesDocx(cid){
    · 「발표 합계(환산)」 = 채점이 끝난 회차의 환산 점수를 더한 값 (만점 = 그 회차들 배점 합)
    · 100점 기준값은 괄호로 병기합니다. */
 function rpFull(k){ return Number(MK()[k])||0; }
-function rpConv(v100, k){ return (v100==null)? null : v100/100*rpFull(k); }
+function rpConv(v100, k){
+  if(v100==null) return null;
+  var v=withBase(k, v100/100*rpFull(k), rpFull(k));
+  return intOn()? ni(v) : v;
+}
+/* 100점 기준 팀 점수 표시 */
+function rpScore(v){ return (v==null)? '-' : ni(v); }
+function rpBaseNote(){ return (baseScoreOf('r1')||baseScoreOf('r2')||baseScoreOf('r3'))? ' 환산 점수는 '+BASE_MARK+'입니다.' : ''; }
 /* 🟢 수정 E — 이 팀·회차에 「교수가 직접/초안으로 넣은 값」이나 「평균으로 보충한 값」(data.manual)이 섞여 있으면 잠정 */
 function rpProvisional(teamId, round){
   return !!(DB.one('profEval', function(x){ return x.teamId===teamId && x.round===round && x.manual; }) ||
@@ -16097,7 +16161,7 @@ function rpPresMax(){ return rpFull('r1')+rpFull('r2')+rpFull('r3'); }
 /* 환산값 표시 — 값(만점) 병기. 100기준을 괄호로 */
 function rpConvCell(cv, v100, prov){
   if(cv==null) return '-';
-  return r1d(cv)+'<br><span class="dim">'+rpNum(v100)+'/100'+(prov?' · 잠정':'')+'</span>';
+  return r1d(cv)+'<br><span class="dim">'+rpScore(v100)+'/100'+(prov?' · 잠정':'')+'</span>';
 }
 /* ---- A4 한 장 ---- */
 function teamScoreSheet(cid){
@@ -16128,7 +16192,7 @@ function teamScoreSheet(cid){
     '<tbody>'+(body||'<tr><td class="c" colspan="8">채점된 팀이 아직 없습니다.</td></tr>')+'</tbody></table>'+
     '<div class="scnote"><b>이 표를 읽는 법</b><br>'+
       '· 발표1·발표2·최종발표는 <b>실제 배점으로 환산한 점수</b>입니다(발표1 '+f1+'점·발표2 '+f2+'점·최종발표 '+f3+'점 만점). 아래 작은 글씨가 100점 기준값입니다.<br>'+
-      '· 회차 환산 = 회차 팀 점수(100점 기준) ÷ 100 × 그 회차 배점. 회차 팀 점수는 <b>교수평가 40% + 동료평가(팀간) 60%</b>입니다.<br>'+
+      '· 회차 환산 = 회차 팀 점수(100점 기준) ÷ 100 × 그 회차 배점. 회차 팀 점수는 <b>교수평가 40% + 동료평가(팀간) 60%</b>입니다.'+rpBaseNote()+'<br>'+
       '· 「교수 평균」·「동료 평균」은 세 회차를 <b>배점으로 가중</b>한 100점 기준 참고값입니다.<br>'+
       '· 「발표 합계」 = 채점이 끝난 회차의 환산 점수를 더한 값(만점 '+pmax+'점 = '+f1+'+'+f2+'+'+f3+'). 채점이 덜 찬 회차는 「-」로 두고 합계·만점에서 뺐습니다.<br>'+
       '· 「순위」는 채점이 끝난 회차를 배점으로 가중한 평균(100점 기준) 순이라, 「발표 합계」(환산 점수 합)와 다른 기준입니다. 완전 동점이면 같은 순위로 「공동」이라 적습니다.<br>'+
@@ -16150,14 +16214,14 @@ function teamScoreDocxBody(cid){
     rpDemoWarnDocx();
   var head = ['순위','팀','발표1\n/'+f1,'발표2\n/'+f2,'최종발표\n/'+f3,'교수\n평균/100','동료\n평균/100','발표 합계\n/'+pmax];
   var w = [700, 2500, 950,950,1050, 900,900, 1050];
-  function cv(cv0, v100, prov){ return (cv0==null)? '-' : (r1d(cv0)+' ('+rpNum(v100)+')'+(prov?' 잠정':'')); }
+  function cv(cv0, v100, prov){ return (cv0==null)? '-' : (r1d(cv0)+' ('+rpScore(v100)+')'+(prov?' 잠정':'')); }
   var body = rows.map(function(x){
     return [String(x.rank)+(x.tied?' (공동)':''), x.t.no+'팀 「'+x.t.name+'」', cv(x.c1,x.r1,x.prov.r1), cv(x.c2,x.r2,x.prov.r2), cv(x.c3,x.r3,x.prov.r3),
             String(r1d(x.prof)), String(r1d(x.peer)), r1d(x.presSum)+' /'+x.presFull];
   });
   out += dxTable(head, body.length? body : [['-','채점된 팀이 아직 없습니다','-','-','-','-','-','-']], w,
     {sz:15, align:{0:'center',2:'right',3:'right',4:'right',5:'right',6:'right',7:'right'}});
-  out += dxP('· 발표1·발표2·최종발표는 실제 배점으로 환산한 점수입니다(괄호 안이 100점 기준). 회차 환산 = 회차 팀 점수 ÷ 100 × 배점.', {sz:15, color:'444444', before:60, after:20});
+  out += dxP('· 발표1·발표2·최종발표는 실제 배점으로 환산한 점수입니다(괄호 안이 100점 기준). 회차 환산 = 회차 팀 점수 ÷ 100 × 배점.'+rpBaseNote(), {sz:15, color:'444444', before:60, after:20});
   out += dxP('· 회차 팀 점수는 교수평가 40% + 동료평가(팀간) 60%. 교수·동료 평균은 배점 가중 100점 기준 참고값입니다.', {sz:15, color:'444444', after:20});
   out += dxP('· 「발표 합계」는 채점이 끝난 회차의 환산 점수 합(만점 '+pmax+'). 순위는 회차를 배점으로 가중한 평균(100점 기준) 순이라 다른 기준이며, 완전 동점은 공동 순위입니다. 🔒 개별 학생 점수·평가자 신원은 들어 있지 않습니다. 등급이 아닙니다.', {sz:15, color:'444444', after:20});
   if(rows.some(function(x){ return x.prov.r1||x.prov.r2||x.prov.r3; })) out += dxP('· 「잠정」 = 교수가 직접·초안으로 넣은 점수나 평균으로 보충한 평가가 섞여 있어 확정 전인 값입니다.', {sz:15, color:'444444', after:40});
@@ -16193,7 +16257,7 @@ function evalSummaryData(round, cid){
       profMean: p? p.mean : null, profN: p? p.n : 0,
       peerMean: q.n? q.mean : null, peerN: q.n, peerTrimmed: !!q.trimmed,
       intraMean: ir.teamMean, intraN: intraN,
-      score: s100, conv: (s100==null? null : withBase(roundKey(round), s100/100*full, full)),
+      score: s100, conv: rpConv(s100, roundKey(round)),
       prov: rpProvisional(t.id, round) };
   });
 }
@@ -16249,7 +16313,7 @@ function evalSummarySheet(round, cid){
       '<td class="num">'+rpNum(x.profMean)+'<br><span class="dim">교수 '+x.profN+'명</span></td>'+
       '<td class="num">'+rpNum(x.peerMean)+'<br><span class="dim">'+x.peerN+'건'+(x.peerTrimmed?'·절사':'')+'</span></td>'+
       '<td class="num">'+rpNum(x.intraMean)+'<br><span class="dim">제출 '+x.intraN+'</span></td>'+
-      '<td class="num tot"><b>'+rpNum(x.conv)+'</b><br><span class="dim">'+rpNum(x.score)+'/100</span></td></tr>';
+      '<td class="num tot"><b>'+rpNum(x.conv)+'</b><br><span class="dim">'+rpScore(x.score)+'/100</span></td></tr>';
   }).join('');
   return '<div class="a4sheet flow" data-what="'+esc(cid+' '+rpRoundLabel(round)+' 정리표')+'"><div class="a4in">'+
     scHead(cid, '바이오기초설계 발표평가 정리표', ['회차', rpRoundLabel(round)+' ('+rpRoundWhere(round)+')'])+
@@ -16309,11 +16373,11 @@ function evalSummaryDocxBody(round, cid, pg){
       rpNum(x.profMean)+' (교수 '+x.profN+'명)',
       rpNum(x.peerMean)+' ('+x.peerN+'건'+(x.peerTrimmed?'·절사':'')+')',
       rpNum(x.intraMean)+' (제출 '+x.intraN+')',
-      rpNum(x.conv)+' ('+rpNum(x.score)+')'];
+      rpNum(x.conv)+' ('+rpScore(x.score)+')'];
   });
   out += dxTable(head, body.length? body : [['팀이 없습니다','-','-','-','-']], w,
     {sz:15, align:{1:'right',2:'right',3:'right',4:'right'}});
-  out += dxP('· 발표점수는 실제 배점 '+full+'점으로 환산했습니다(괄호가 100점 기준). 동료(팀간)는 5건 이상이면 최고 1·최저 1을 뺀 절사평균입니다.', {sz:15, color:'444444', before:60, after:20});
+  out += dxP('· 발표점수는 실제 배점 '+full+'점으로 환산했습니다(괄호가 100점 기준).'+rpBaseNote()+' 동료(팀간)는 5건 이상이면 최고 1·최저 1을 뺀 절사평균입니다.', {sz:15, color:'444444', before:60, after:20});
   out += dxP('· 동료(팀내)는 참고값이며 팀 점수에 넣지 않습니다(위 표는 팀 평균). 🔒 누가 누구에게 몇 점을 줬는지(평가자 신원)는 어디에도 없습니다.', {sz:15, color:'444444', after:20});
   if(data.some(function(x){ return x.prov; })) out += dxP('· 「잠정」 = 교수가 직접·초안으로 넣은 점수나 평균으로 보충한 평가가 섞여 있어 아직 확정 전인 팀입니다.', {sz:15, color:'444444', after:40});
   teamPenNotes(cid, round).forEach(function(x){ out += dxP('· ⚠️ '+x+' — 발표점수(환산·100점 기준)에 반영', {sz:15, color:'8A1010', after:40}); });
