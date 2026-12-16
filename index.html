@@ -627,6 +627,352 @@ tr.alt td{background:#f7f9fb}
 .ib-fld .v.none{color:#8b949e}
 .ib-fld .v.miss{color:var(--red);font-weight:800;background:var(--red-w);border-radius:6px;padding:2px 8px;display:inline-block}
 @media (prefers-reduced-motion:reduce){.ib-stat.flash,.ib-warn{animation:none}.ib-cnt,.ib-prog>i{transition:none}}
+
+/* ==========================================================================
+   새 화면 디자인 규칙 (U1) — 값은 여기 한 곳. 새 화면 class 는 전부 nx- 로 시작합니다.
+   옛 화면 CSS 와 섞이지 않게 body.nx-on 아래에서만 옛 요소(.wrap·#toast·#modal)를 손봅니다.
+   (NX_ON=false 이면 body 에 nx-on 이 붙지 않아 이 아래 규칙이 하나도 적용되지 않습니다)
+   ========================================================================== */
+:root{
+  --nx-s1:4px;--nx-s2:8px;--nx-s3:12px;--nx-s4:16px;--nx-s5:24px;           /* 여백 다섯 단계만 */
+  --nx-t1:22px;--nx-t2:17px;--nx-t3:15px;--nx-t4:13px;--nx-tn:28px;--nx-ti:16px;   /* 글자: 제목·카드제목·본문·보조(최소 13)·큰 숫자·입력칸 */
+  --nx-r:8px;--nx-rc:10px;--nx-rp:999px;                                     /* 모서리: 작은 것·카드·알약 */
+  --nx-l1:1px;--nx-l2:1.5px;--nx-l3:2px;                                     /* 선 굵기 */
+  --nx-h:44px;--nx-hs:36px;--nx-nav:58px;--nx-menu:200px;                    /* 누름 크기·아래 탭·왼쪽 메뉴 */
+  /* 블루 팔레트 (새 화면 전용 · 옛 화면의 --blue 등은 그대로) */
+  --nx-bg:#f7f7f5;--nx-card:#fff;--nx-line:#e4e2dc;--nx-soft:#efeeea;--nx-ink:#23272e;--nx-dim:#5a5e66;
+  --nx-blue:#2f5fa8;--nx-blue-w:#eaf1fc;--nx-blue-l:#c9dbf5;--nx-blue-d:#264d8a;
+  --nx-red:#a4433a;--nx-red-w:#fbe9e6;--nx-green:#3a6849;--nx-green-w:#e6f0e9;
+  --nx-ctrl:#868b93;--nx-navbg:#fbfbfa;--nx-sh:0 1px 2px rgba(35,39,46,.04);
+  --nx-ok-line:#bdd7c5;--nx-bad-line:#f0c8c1;--nx-now-line:#c9dbf5;          /* 배지 테두리(초록·코랄·파랑 옅은 선) */
+  --nx-press:.12s;                                                           /* 누름 반응 */
+  --nx-top:0px;                                                              /* 맨 위 띠(미리보기 띠) 높이 — 스크립트가 채움 */
+}
+.nx-scope,.nx-scope *{box-sizing:border-box}
+svg.nx-i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.nx-i.nx-s{width:16px;height:16px}
+
+/* 옛 요소 손보기 — 새 틀이 떠 있는 동안만 */
+body.nx-on .wrap{max-width:none;padding:0}
+body.nx-on #toast{top:8px;bottom:auto;border-radius:var(--nx-rc);padding:var(--nx-s3) var(--nx-s4);font-size:var(--nx-t3);max-width:calc(100% - 24px)}
+body.nx-on #modal .box{max-width:340px;width:100%;border-radius:var(--nx-rc);padding:var(--nx-s4)}
+body.nx-on #modal .box p{font-size:var(--nx-t3)}
+body.nx-on #modal .btnrow{flex-wrap:nowrap;gap:var(--nx-s2)}
+body.nx-on #modal .btnrow .btn{flex:1;min-height:var(--nx-h)}
+body.nx-on button:focus-visible,body.nx-on a:focus-visible,body.nx-on [tabindex]:focus-visible{outline:2px solid var(--nx-blue);outline-offset:2px}
+body.nx-on .footnote{padding-bottom:calc(var(--nx-nav) + var(--nx-s4))}
+
+/* 단추 4종 */
+.nx-scope .nx-btn,.nx-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--nx-s2);border-radius:var(--nx-r);font-family:inherit;font-size:var(--nx-t3);font-weight:600;line-height:1.3;min-height:var(--nx-h);padding:0 var(--nx-s4);cursor:pointer;text-align:center;transition:transform var(--nx-press)}
+.nx-btn:active{transform:scale(.98)}
+.nx-btn.nx-main{background:var(--nx-blue);border:var(--nx-l2) solid var(--nx-blue);color:#fff;font-weight:800}
+.nx-btn.nx-sub{background:var(--nx-card);border:var(--nx-l2) solid var(--nx-line);color:var(--nx-ink)}
+.nx-btn.nx-txt{background:none;border:0;color:var(--nx-blue);min-height:var(--nx-hs);padding:0 var(--nx-s2);text-decoration:underline;text-underline-offset:3px}
+.nx-btn.nx-quiet{background:none;border:0;color:var(--nx-dim);min-height:var(--nx-hs);padding:0 var(--nx-s2);text-decoration:underline;font-size:var(--nx-t4)}
+.nx-btn.nx-sm{min-height:var(--nx-hs);padding:0 var(--nx-s3);font-size:var(--nx-t4)}
+.nx-btn.nx-full{display:flex;width:100%}
+.nx-btn[disabled]{opacity:.45;cursor:not-allowed}
+.nx-btn[disabled]:active{transform:none}
+
+/* 칩 (탭·선택·단계 공통) */
+.nx-chip{background:var(--nx-card);border:var(--nx-l2) solid var(--nx-line);border-radius:var(--nx-r);padding:0 var(--nx-s3);min-height:var(--nx-hs);font-family:inherit;font-size:var(--nx-t4);font-weight:600;color:var(--nx-ink);cursor:pointer;white-space:nowrap;transition:transform var(--nx-press)}
+.nx-chip:active{transform:scale(.98)}
+.nx-chip.on{background:var(--nx-blue-w);border-color:var(--nx-blue);color:var(--nx-blue);font-weight:800}
+.nx-tabs{display:flex;flex-wrap:wrap;gap:var(--nx-s2);margin:0 0 var(--nx-s3)}
+.nx-steps{display:flex;gap:var(--nx-s2);margin:0 0 var(--nx-s3)}
+.nx-steps .nx-chip{flex:1;text-align:center;padding:0 var(--nx-s1)}
+.nx-pane{display:none}.nx-pane.on{display:block}
+.nx-seg{display:inline-flex;border:var(--nx-l1) solid var(--nx-line);border-radius:var(--nx-r);overflow:hidden;background:var(--nx-card)}
+.nx-seg button{border:0;background:var(--nx-card);padding:0 var(--nx-s3);font-family:inherit;font-size:var(--nx-t4);font-weight:600;color:var(--nx-dim);min-height:var(--nx-hs);cursor:pointer}
+.nx-seg button.on{background:var(--nx-blue);color:#fff;font-weight:800}
+
+/* 카드 4종: 강조 · 기본 · 타일 · 숫자 */
+.nx-card{background:var(--nx-card);border:var(--nx-l1) solid var(--nx-line);border-radius:var(--nx-rc);padding:var(--nx-s4);margin:0 0 var(--nx-s3);min-width:0}
+.nx-card.focus{border:var(--nx-l3) solid var(--nx-blue)}
+.nx-card h3{margin:0 0 var(--nx-s2);font-size:var(--nx-t2);font-weight:800;line-height:1.4}
+.nx-pg{margin:0 0 var(--nx-s3);font-size:var(--nx-t1);font-weight:800;line-height:1.35}
+.nx-row{display:flex;gap:var(--nx-s2);flex-wrap:wrap;align-items:center}
+.nx-row.between{justify-content:space-between}
+.nx-sp{flex:1}
+.nx-muted{color:var(--nx-dim);font-size:var(--nx-t4)}
+.nx-big{font-size:var(--nx-t1);font-weight:800;line-height:1.3}
+.nx-gap{height:var(--nx-s3)}
+.nx-grid2,.nx-grid3{display:grid;gap:var(--nx-s3);grid-template-columns:minmax(0,1fr);align-items:start}
+.nx-grid2>.nx-card,.nx-grid3>.nx-card{margin:0}
+.nx-tiles{display:grid;gap:var(--nx-s2);grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-stats{display:grid;gap:var(--nx-s2);grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-tile{background:var(--nx-card);border:var(--nx-l2) solid var(--nx-line);border-radius:var(--nx-rc);padding:var(--nx-s3);min-height:84px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--nx-s2);cursor:pointer;text-align:left;font-family:inherit;font-size:var(--nx-t3);font-weight:700;color:var(--nx-ink);transition:transform var(--nx-press)}
+.nx-tile:active,.nx-stat:active{transform:scale(.98)}
+.nx-tile svg{color:var(--nx-blue)}
+.nx-stat{border:var(--nx-l1) solid var(--nx-line);border-radius:var(--nx-rc);padding:var(--nx-s3);background:var(--nx-card);text-align:left;cursor:pointer;font-family:inherit;color:var(--nx-ink);transition:transform var(--nx-press)}
+.nx-stat b{display:block;font-size:var(--nx-tn);line-height:1.15;font-weight:800;color:var(--nx-dim)}
+.nx-stat .nx-statl{font-size:var(--nx-t4);color:var(--nx-dim)}
+.nx-stat.alert b{color:var(--nx-red)}
+.nx-mini{display:flex;flex-wrap:wrap;gap:var(--nx-s2)}
+
+/* 배지 4종: 완료 · 확인 필요 · 진행 · 대기 (선 아이콘 + 글자) */
+.nx-bg{display:inline-flex;align-items:center;gap:var(--nx-s1);padding:var(--nx-s1) var(--nx-s2);border-radius:var(--nx-rp);font-size:var(--nx-t4);font-weight:700;border:var(--nx-l1) solid var(--nx-line);background:var(--nx-soft);color:var(--nx-dim);white-space:nowrap}
+.nx-bg.ok{background:var(--nx-green-w);color:var(--nx-green);border-color:var(--nx-ok-line)}
+.nx-bg.todo{background:var(--nx-red-w);color:var(--nx-red);border-color:var(--nx-bad-line)}
+.nx-bg.now{background:var(--nx-blue-w);color:var(--nx-blue);border-color:var(--nx-now-line)}
+
+/* 표 (가로 스크롤 상자 안에) */
+.nx-tw{overflow-x:auto;max-width:100%}
+table.nx-tbl{width:100%;border-collapse:collapse;font-size:var(--nx-t4);background:none}
+table.nx-tbl th,table.nx-tbl td{padding:var(--nx-s2);border:0;border-bottom:var(--nx-l1) solid var(--nx-soft);text-align:left;vertical-align:middle;height:var(--nx-hs);white-space:nowrap}
+table.nx-tbl th{font-size:var(--nx-t4);color:var(--nx-dim);font-weight:700;background:none}
+table.nx-tbl td.c,table.nx-tbl th.c{text-align:center}
+
+/* 입력칸 · 선택칸 */
+.nx-lab{display:block;font-size:var(--nx-t4);font-weight:700;margin:var(--nx-s3) 0 var(--nx-s1);color:var(--nx-ink)}
+.nx-lab .req{color:var(--nx-red)}
+.nx-scope input.nx-in,.nx-scope select.nx-in,.nx-scope textarea.nx-in{width:100%;max-width:100%;min-height:var(--nx-h);padding:var(--nx-s2) var(--nx-s3);border:var(--nx-l2) solid var(--nx-line);border-radius:var(--nx-r);background:var(--nx-card);color:var(--nx-ink);font-family:inherit;font-size:var(--nx-ti);line-height:1.5}
+.nx-scope textarea.nx-in{min-height:92px;resize:vertical}
+.nx-scope .nx-in:focus{outline:0;border-color:var(--nx-blue);box-shadow:0 0 0 2px var(--nx-blue-w)}
+.nx-scope .nx-in:disabled{background:var(--nx-soft);color:var(--nx-dim);opacity:.45}
+.nx-fld.err .nx-in{border-color:var(--nx-red)}
+.nx-errmsg{display:none;color:var(--nx-red);font-size:var(--nx-t4);margin-top:var(--nx-s1)}
+.nx-fld.err .nx-errmsg{display:flex;gap:var(--nx-s1);align-items:center}
+.nx-chk{display:flex;align-items:center;gap:var(--nx-s2);min-height:var(--nx-h);padding:0 var(--nx-s2);border:var(--nx-l2) solid var(--nx-line);border-radius:var(--nx-r);background:var(--nx-card);cursor:pointer;font-size:var(--nx-t3)}
+.nx-chk input{width:22px;height:22px;margin:0;accent-color:var(--nx-blue)}
+.nx-pts{display:flex;gap:var(--nx-s2)}
+.nx-pts button{flex:1;min-height:var(--nx-h);border:var(--nx-l2) solid var(--nx-line);background:var(--nx-card);border-radius:var(--nx-r);font-family:inherit;font-size:var(--nx-t3);font-weight:700;color:var(--nx-ink);cursor:pointer;transition:transform var(--nx-press)}
+.nx-pts button:active{transform:scale(.98)}
+.nx-pts button.on{background:var(--nx-blue-w);border-color:var(--nx-blue);color:var(--nx-blue)}
+.nx-sw{width:46px;height:26px;border-radius:var(--nx-rp);border:var(--nx-l2) solid var(--nx-line);background:var(--nx-soft);position:relative;cursor:pointer;padding:0;flex:none}
+.nx-sw::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:var(--nx-card);border:var(--nx-l1) solid var(--nx-line);transition:left .15s}
+.nx-sw.on{background:var(--nx-green);border-color:var(--nx-green)}
+.nx-sw.on::after{left:21px}
+.nx-bar{height:8px;background:var(--nx-soft);border-radius:var(--nx-rp);overflow:hidden}
+.nx-bar i{display:block;height:100%;background:var(--nx-green)}
+
+/* 빈 화면 · 불러오는 중 · 오류 */
+.nx-empty{display:flex;flex-direction:column;align-items:center;gap:var(--nx-s2);padding:var(--nx-s5) var(--nx-s3);color:var(--nx-dim);text-align:center}
+.nx-empty svg.nx-i{width:34px;height:34px;color:var(--nx-dim)}
+.nx-empty b{color:var(--nx-ink);font-size:var(--nx-t3)}
+.nx-empty.bad{background:var(--nx-red-w);border:var(--nx-l1) solid var(--nx-bad-line);border-radius:var(--nx-rc)}
+.nx-empty.bad svg.nx-i,.nx-empty.bad b{color:var(--nx-red)}
+.nx-dash{border:var(--nx-l1) dashed var(--nx-line);border-radius:var(--nx-rc)}
+.nx-skel{background:linear-gradient(90deg,var(--nx-soft),var(--nx-bg),var(--nx-soft));background-size:200% 100%;animation:nxsk 1.4s linear infinite;border-radius:var(--nx-r);height:14px;margin:var(--nx-s2) 0}
+@keyframes nxsk{to{background-position:-200% 0}}
+.nx-banner{display:flex;gap:var(--nx-s2);align-items:center;padding:var(--nx-s3);border-radius:var(--nx-rc);border:var(--nx-l1) solid var(--nx-line);background:var(--nx-card);margin:0 0 var(--nx-s3);font-size:var(--nx-t3)}
+.nx-banner.err{border-color:var(--nx-bad-line);background:var(--nx-red-w);color:var(--nx-red)}
+.nx-banner.ok{border-color:var(--nx-ok-line);background:var(--nx-green-w);color:var(--nx-green)}
+
+/* 새 틀: 위쪽 띠 · 아래 탭(폰·펼친 폰) · 왼쪽 메뉴(PC) */
+.nx-shell{min-height:100vh;display:flex;flex-direction:column;font-size:var(--nx-t3)}
+.nx-top{background:var(--nx-card);border-bottom:var(--nx-l1) solid var(--nx-line);padding:var(--nx-s3);display:flex;flex-direction:column;gap:var(--nx-s1);grid-area:top}
+.nx-top .nx-row{flex-wrap:wrap}
+.nx-ttl{font-weight:800;font-size:var(--nx-t2)}
+.nx-subrow{display:flex;align-items:center;gap:var(--nx-s2);font-size:var(--nx-t4);color:var(--nx-dim);flex-wrap:wrap;min-width:0}
+.nx-content{flex:1;min-width:0;padding-bottom:calc(var(--nx-nav) + env(safe-area-inset-bottom,0px));grid-area:main}
+.nx-body{padding:var(--nx-s3);min-width:0}
+.nx-body .topbar{display:none}                       /* 옛 화면의 상단바는 새 위쪽 띠가 대신합니다 */
+nav.nx-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;height:calc(var(--nx-nav) + env(safe-area-inset-bottom,0px));background:var(--nx-card);border-top:var(--nx-l1) solid var(--nx-line);padding-bottom:env(safe-area-inset-bottom,0px);grid-area:nav}
+nav.nx-nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--nx-s1);font-family:inherit;font-size:var(--nx-t4);font-weight:700;color:var(--nx-dim);height:100%;padding:var(--nx-s1);cursor:pointer;border-top:var(--nx-l3) solid transparent;transition:transform var(--nx-press)}
+nav.nx-nav button:active{transform:scale(.98)}
+nav.nx-nav button.on{color:var(--nx-blue);border-top-color:var(--nx-blue)}
+nav.nx-nav .nx-logo{display:none}
+@media(max-width:959px){body.nx-typing nav.nx-nav{display:none}}   /* 글자를 넣는 동안(폰·펼친 폰) 아래 탭을 숨겨 키보드와 겹치지 않게 */
+.nx-legacy{display:flex;align-items:center;gap:var(--nx-s2);padding:var(--nx-s2) var(--nx-s3);background:var(--nx-card);border-bottom:var(--nx-l1) solid var(--nx-line);font-size:var(--nx-t4);color:var(--nx-dim)}
+.nx-demo{margin-top:var(--nx-s3);padding-top:var(--nx-s3);border-top:1px dashed var(--nx-line)}
+.nx-demo .btnrow{margin:var(--nx-s2) 0}
+.nx-parts{max-width:1100px;margin:0 auto}
+.nx-parts .nx-body{padding:var(--nx-s3)}
+
+@media(min-width:600px){
+  .nx-body,.nx-parts .nx-body{padding:var(--nx-s4)}
+  .nx-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nx-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nx-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:960px){
+  .nx-shell{display:grid;grid-template-columns:var(--nx-menu) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"nav top" "nav main";align-items:start}
+  .nx-content{padding-bottom:0;align-self:stretch}
+  .nx-body,.nx-parts .nx-body{padding:var(--nx-s5);max-width:1100px}
+  nav.nx-nav{position:sticky;top:var(--nx-top);z-index:5;height:calc(100vh - var(--nx-top));flex-direction:column;justify-content:flex-start;align-items:stretch;border-top:0;border-right:var(--nx-l1) solid var(--nx-line);padding:var(--nx-s3);gap:var(--nx-s1);align-self:start}
+  nav.nx-nav button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:var(--nx-s3);font-size:var(--nx-t3);height:var(--nx-h);min-height:var(--nx-h);padding:0 var(--nx-s3);border-top:0;border-radius:var(--nx-r)}
+  .nx-seg button.on{background:var(--nx-blue-w);color:var(--nx-blue-d)}
+nav.nx-nav button.on{background:var(--nx-blue-w)}
+  nav.nx-nav .nx-logo{display:block;font-weight:800;font-size:var(--nx-t2);padding:var(--nx-s1) var(--nx-s3) var(--nx-s3)}
+  body.nx-on .footnote{padding-bottom:var(--nx-s4);margin-left:var(--nx-menu)}
+  .nx-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nx-tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nx-ph .nx-grid2 .nx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media print{.nx-top,nav.nx-nav,.nx-legacy{display:none !important}.nx-shell{display:block}.nx-content{padding:0}.nx-body{padding:0;max-width:none}}
+@media (prefers-reduced-motion:reduce){
+  .nx-btn,.nx-chip,.nx-tile,.nx-stat,.nx-pts button,nav.nx-nav button,.nx-sw::after{transition:none}
+  .nx-btn:active,.nx-chip:active,.nx-tile:active,.nx-stat:active,.nx-pts button:active,nav.nx-nav button:active{transform:none}
+  .nx-skel{animation:none}
+}
+
+/* ---- U2 학생 기본 : 로그인 · 홈 · 주차 · 우리 팀 · 내 결과 ---- */
+.nx-lg{max-width:420px;margin:var(--nx-s5) auto 0;padding:0 var(--nx-s3)}
+.nx-lg .nx-card{padding:var(--nx-s5) var(--nx-s4)}
+.nx-lgt{text-align:center}
+.nx-lgt img{display:block;margin:0 auto var(--nx-s2)}
+.nx-lgt .nx-pg{margin:0 0 var(--nx-s4)}
+.nx-role{display:flex;gap:var(--nx-s2)}
+.nx-role .nx-chip{flex:1;min-height:var(--nx-h);font-size:var(--nx-t3)}
+.nx-lgn{margin-top:var(--nx-s3);text-align:center}
+.nx-tile b{font-size:var(--nx-t3);font-weight:800;line-height:1.35}
+.nx-tile .nx-bg{margin-top:auto}
+.nx-det summary{list-style:none;display:flex;align-items:center;gap:var(--nx-s2);min-height:var(--nx-h);cursor:pointer;font-size:var(--nx-t2);font-weight:800}
+.nx-det summary::-webkit-details-marker{display:none}
+.nx-det summary::after{content:"";margin-left:auto;margin-right:var(--nx-s1);width:var(--nx-s2);height:var(--nx-s2);border-right:var(--nx-l3) solid var(--nx-dim);border-bottom:var(--nx-l3) solid var(--nx-dim);transform:rotate(45deg)}
+.nx-det[open] summary::after{transform:rotate(-135deg)}
+.nx-det .nx-mini{padding-top:var(--nx-s2)}
+table.nx-kv th{width:96px;white-space:nowrap}
+table.nx-kv td{white-space:normal}
+/* ---- U3 교수 기본 : 홈 · 학생·팀 · 점수·공개 · 문서 · 설정 ---- */
+.nx-stat{min-width:0}
+.nx-stat .nx-bg{max-width:100%;white-space:normal}
+.nx-parts .nx-card .nx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-ph .nx-grid2 .nx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-body.nx-root>.pager{display:none}                /* 메뉴에서 바로 온 화면 아래의 옛 「뒤로·홈」 줄 */
+.nx-wrow{display:flex;gap:var(--nx-s2);margin:0 0 var(--nx-s2)}
+.nx-wrow .nx-chip{flex:1;min-height:var(--nx-h)}
+.nx-score{display:flex;flex-direction:column}
+.nx-sline{display:flex;align-items:center;gap:var(--nx-s2);flex-wrap:wrap;padding:var(--nx-s2) 0;border-bottom:var(--nx-l1) solid var(--nx-soft)}
+.nx-sline:last-child{border-bottom:0}
+.nx-sline>b{flex:1 1 96px;min-width:0;font-size:var(--nx-t3);word-break:keep-all}
+.nx-sline .nx-btn.nx-txt{padding:0}
+.nx-sline .nx-btn.nx-sm{margin-left:auto}
+.nx-sline .nx-btn.nx-sm+.nx-btn.nx-sm{margin-left:0}
+.nx-score3>.nx-card{margin:0}
+.nx-score3{display:grid;gap:var(--nx-s3);grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start;margin-bottom:var(--nx-s3)}
+.nx-body .card svg:not(.nx-i){max-width:100%;height:auto}
+.nx-sline .nx-sub-t{flex-basis:100%;font-size:var(--nx-t4);color:var(--nx-dim)}
+.nx-demo-b{display:flex;gap:var(--nx-s2);flex-wrap:wrap;margin-top:var(--nx-s2)}
+/* ---- 블루 팔레트 마무리 : 바탕 · 강조 카드 · 숫자 카드 · 입력 경계 · 메뉴 ---- */
+@media screen{body.nx-on,body.nx-login{background:var(--nx-bg);color:var(--nx-ink)}}
+body.nx-on #modal .btn.pri{background:var(--nx-blue);border-color:var(--nx-blue);color:#fff}
+.nx-scope{color:var(--nx-ink)}
+.nx-card,.nx-tile,.nx-stat{box-shadow:var(--nx-sh)}
+.nx-card.focus{background:var(--nx-blue-w);border:var(--nx-l1) solid var(--nx-blue-l);box-shadow:none}
+.nx-card.focus>.nx-muted{color:var(--nx-blue-d);font-weight:700}
+.nx-card.focus .nx-bg{background:var(--nx-card)}
+.nx-stat{display:flex;flex-direction:column;align-items:flex-start;gap:var(--nx-s1)}
+.nx-stat b,.nx-stat.alert b{color:var(--nx-ink)}
+.nx-stat .nx-bg{color:var(--nx-dim)}
+.nx-stat .nx-bg.ok{color:var(--nx-green)}
+.nx-stat .nx-bg.todo{color:var(--nx-red)}
+.nx-stat .nx-bg.now{color:var(--nx-blue-d)}
+.nx-stat .nx-bg svg{width:14px;height:14px}
+.nx-chip.on{border-color:var(--nx-blue-l);color:var(--nx-blue-d)}
+.nx-bg.now,.nx-pts button.on,nav.nx-nav button.on{color:var(--nx-blue-d)}
+.nx-scope input.nx-in,.nx-scope select.nx-in,.nx-scope textarea.nx-in,.nx-chk,.nx-pts button,.nx-sw{border-color:var(--nx-ctrl)}
+.nx-scope input.nx-in:focus,.nx-scope select.nx-in:focus,.nx-scope textarea.nx-in:focus,.nx-pts button.on{border-color:var(--nx-blue)}
+.nx-scope .nx-fld.err .nx-in{border-color:var(--nx-red)}
+.nx-sw.on{background:var(--nx-green);border-color:var(--nx-green)}
+nav.nx-nav button.on{background:var(--nx-blue-w)}
+@media(min-width:960px){
+  nav.nx-nav{background:var(--nx-navbg)}
+  nav.nx-nav button.on{box-shadow:inset 3px 0 0 var(--nx-blue)}
+}
+/* ---- U4 작성·제출형 · 팀·주제형 : 옛 주차 본문의 자리·모양 (.nx-w 안에서만) ---- */
+.nx-w .nx-whead .nx-pg{margin:var(--nx-s1) 0 var(--nx-s2)}
+.nx-w .nx-whead .nx-wnote{margin:var(--nx-s3) 0 0}
+.nx-w .card{border-color:var(--nx-line);border-radius:var(--nx-rc);box-shadow:var(--nx-sh);padding:var(--nx-s4);margin:0 0 var(--nx-s3);min-width:0}
+.nx-w h3{font-size:var(--nx-t2);font-weight:800;line-height:1.4}
+.nx-w .hr{background:var(--nx-soft)}
+.nx-w .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--nx-s2);min-height:var(--nx-h);padding:0 var(--nx-s4);border:var(--nx-l2) solid var(--nx-line);border-radius:var(--nx-r);background:var(--nx-card);color:var(--nx-ink);font-size:var(--nx-t3);font-weight:600;transition:transform var(--nx-press)}
+.nx-w .btn.sm{min-height:var(--nx-hs);padding:0 var(--nx-s3);font-size:var(--nx-t4)}
+.nx-w .btn:hover{border-color:var(--nx-ctrl)}
+.nx-w .btn.pri,.nx-w .btn.fix,.nx-w .btn.ok,.nx-w .btn.pri:hover,.nx-w .btn.fix:hover,.nx-w .btn.ok:hover{background:var(--nx-blue);border-color:var(--nx-blue);color:#fff;font-weight:800}
+.nx-w .btn.dan{background:var(--nx-card);border-color:var(--nx-bad-line);color:var(--nx-red)}
+.nx-w .btn.full{display:flex;width:100%}
+.nx-w .btn[disabled]{opacity:.45}
+.nx-w .note{border-left-color:var(--nx-line)}
+.nx-w .note.g{border-left-color:var(--nx-green)}
+.nx-w .note.g b{color:var(--nx-green)}
+.nx-w .note.r{border-left-color:var(--nx-red)}
+.nx-w .note.r b{color:var(--nx-red)}
+.nx-w .muted{color:var(--nx-dim)}
+.nx-w label.f .lim{color:var(--nx-dim)}
+.nx-w input[type=text],.nx-w input[type=date],.nx-w input[type=number],.nx-w textarea,.nx-w select{border:var(--nx-l2) solid var(--nx-ctrl);border-radius:var(--nx-r);background:var(--nx-card);color:var(--nx-ink);font-size:var(--nx-ti)}
+.nx-w input:focus,.nx-w textarea:focus,.nx-w select:focus{outline:0;border-color:var(--nx-blue);box-shadow:0 0 0 2px var(--nx-blue-w)}
+.nx-w input:disabled,.nx-w textarea:disabled{background:var(--nx-soft);color:var(--nx-dim)}
+.nx-w input[type=checkbox],.nx-w input[type=radio]{accent-color:var(--nx-blue)}
+.nx-w .chk,.nx-w .pickrow{min-height:var(--nx-h);align-items:center}
+.nx-w .igroup{background:var(--nx-card);border:var(--nx-l1) solid var(--nx-line);border-left:var(--nx-l3) solid var(--nx-blue-l);border-radius:var(--nx-rc);min-width:0}
+.nx-w .igroup .gn{background:var(--nx-blue-w);color:var(--nx-blue-d)}
+.nx-w .tucard{border-color:var(--nx-line);border-radius:var(--nx-rc);padding:var(--nx-s3)}
+.nx-w .tucard.now{border-color:var(--nx-blue-l);border-width:var(--nx-l3)}
+.nx-w .acc{border-color:var(--nx-line);border-radius:var(--nx-rc);background:var(--nx-card)}
+.nx-w .picklist{border-color:var(--nx-line)}
+.nx-w .kv{grid-template-columns:96px minmax(0,1fr)}
+.nx-w table{background:none}
+.nx-w th,.nx-w td{border:0;border-bottom:var(--nx-l1) solid var(--nx-soft);background:none;vertical-align:middle}
+.nx-w th{color:var(--nx-dim);font-size:var(--nx-t4)}
+.nx-w .nx-bg{vertical-align:middle}
+.nx-w .acc .btn{white-space:nowrap}
+/* 폰 폭 : 표(제출 격자·주제 승인)가 옆으로 밀리지 않게 칸을 좁힙니다 */
+@media(max-width:599px){
+  .nx-w .nx-tbl th,.nx-w .nx-tbl td{padding:var(--nx-s2) 3px;word-break:keep-all}
+  .nx-w .nx-tbl .nx-bg{padding:2px 6px;gap:3px;white-space:nowrap}
+  .nx-w .nx-tbl td.c .nx-bg svg{display:none}
+  .nx-w .nx-tbl .btn.sm{min-width:0;padding:0 8px;margin:2px 0;white-space:nowrap}
+}
+.nx-fg{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--nx-s3)}
+.nx-fg>div{display:flex;flex-direction:column;min-width:0}
+.nx-fg>div>label.f{flex:1 0 auto}
+.nx-fg textarea{width:100%}
+.nx-w .btnrow.nx-savebar{gap:var(--nx-s2);justify-content:flex-end;margin-top:var(--nx-s3)}
+.nx-w .nx-savebar .btn{flex:1 1 40%}
+.nx-w .pager .btn{min-height:var(--nx-h)}
+@media(min-width:600px){
+  .nx-fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nx-w .nx-savebar .btn{flex:0 0 auto;min-width:128px}
+}
+@media (prefers-reduced-motion:reduce){ .nx-w .btn{transition:none} .nx-w .btn:active{transform:none} }
+/* ---- U5~U8 ---- */
+.nx-res{margin-bottom:var(--nx-s3)}
+.nx-res .nx-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nx-res .nx-tile{min-width:0;padding:var(--nx-s2)}
+.nx-res .nx-tile b{font-size:var(--nx-t4);word-break:keep-all}
+.nx-tile.on{border-color:var(--nx-blue);background:var(--nx-blue-w)}
+.nx-w tr.alt td{background:var(--nx-blue-w)}
+.nx-w h2{font-size:var(--nx-t1);font-weight:800;line-height:1.35}
+.nx-w .card{overflow-wrap:break-word}
+.nx-w .scroll{max-width:100%;overflow-x:auto}
+.nx-w .lvpick button{border-color:var(--nx-ctrl);border-radius:var(--nx-r);min-height:var(--nx-h)}
+.nx-w .lvpick button.on{border-color:var(--nx-blue);background:var(--nx-blue-w)}
+.nx-w .lvpick button.on .n{background:var(--nx-blue);color:#fff}
+.nx-w .lvgroup .lvq{border-left-color:var(--nx-blue-l)}
+.nx-qg{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--nx-s3);align-items:start}
+.nx-qg>*{min-width:0}
+.nx-w .nx-bar{margin:var(--nx-s2) 0}
+.nx-adm input[type=number]{max-width:100%}
+.nx-adm .scroll th,.nx-adm .scroll td{word-break:keep-all}
+/* 폰 : 주차 열기·닫기 표는 주차마다 한 덩이로 쌓습니다 (옆으로 잘리는 칸이 없게) */
+@media(max-width:599px){
+  .nx-adm table.nx-wst,.nx-adm table.nx-wst tbody{display:block;width:100%}
+  .nx-adm table.nx-wst tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:var(--nx-s2);align-items:start;padding:var(--nx-s2) 0;border-bottom:var(--nx-l1,1px) solid var(--nx-line)}
+  .nx-adm table.nx-wst tr:first-child{display:none}
+  .nx-adm table.nx-wst td{display:block;border:0;padding:1px 0;text-align:left;min-width:0;grid-column:2}
+  .nx-adm table.nx-wst td:nth-child(1){grid-column:1;grid-row:1/span 4}
+  .nx-adm table.nx-wst td:nth-child(2){font-weight:800}
+  .nx-adm table.nx-wst td:nth-child(4)::before{content:"마감 "}
+  .nx-adm table.nx-wst td:nth-child(5)::before{content:"제출 창 "}
+  .nx-adm table.nx-wst td:nth-child(6){grid-column:3;grid-row:1/span 4;display:flex;flex-direction:column;align-items:center;gap:var(--nx-s2)}
+  .nx-adm table.nx-wst td[colspan]{grid-column:2/-1} }
+/* 안내·활동 주차의 바로 가기 */
+.nx-w .nx-wtiles{margin-bottom:var(--nx-s3)}
+#ibCard,#ibFormCard{scroll-margin-top:calc(var(--nx-top,0px) + var(--nx-s3))}
+.nx-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nx-s3);margin-bottom:var(--nx-s3);align-items:stretch}
+.nx-cards>.card{margin:0}
+@media(min-width:600px){
+  .nx-qg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nx-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nx-res .nx-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(min-width:960px){ .nx-cards{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* 아이디어 보드의 아래 고정 저장 줄 : 아래 탭을 덮지 않게, PC에서는 본문 가운데에 */
+@media(max-width:959px){ body.nx-on:not(.nx-typing) .ib-bar.fx{bottom:calc(var(--nx-nav) + env(safe-area-inset-bottom,0px))} }
+@media(min-width:960px){ body.nx-on .ib-bar.fx{left:calc(50% + var(--nx-menu) / 2);width:min(calc(100% - var(--nx-menu)),860px)} }
 </style>
 </head>
 <body>
@@ -651,6 +997,10 @@ var IS_DEPLOY=true;
    ▸ 학생 평소 주소(?demo 없음)에서는 PREVIEW=false 라 아무것도 달라지지 않습니다(버튼도 안 보입니다).
    ▸ 1회성: 주소에 ?demo=1 이 있을 때만 켜지고, 이 선택은 localStorage 에 남기지 않습니다.
    ========================================================================== */
+/* 새 화면 켜고 끄기 (U1) — true = 새 틀(아래 탭·왼쪽 메뉴) · false = 고치기 전과 똑같은 옛 화면.
+   되돌리려면 이 값을 false 로 바꾸고 다시 올립니다. 구현은 아래 「새 화면」 블록(NX). */
+var NX_ON = true;
+var NX_TODAY = '';      /* 미리보기에서만 NX.demoDay 가 채우는 「예시 오늘」(운영에서는 늘 빈 값) · 자체 점검도 잠시 쓰고 되돌림 */
 var PREVIEW = false;
 try{ PREVIEW = /[?&#](demo|preview)=1(\b|$)/.test(location.search + location.hash); }catch(e){ PREVIEW = false; }
 
@@ -4735,6 +5085,7 @@ var PROTO_DAY_DEMO = '2026-09-16';
       이번 주(curWeek)·마감 D-일수·교수 홈의 평가주 경고가 모두 이 값 하나로 계산됩니다.
       교내 시제품(index.html)은 옛 동작(8/26 · 예시 데이터면 9/16) 그대로입니다. */
 function protoToday(){
+  if(NX_ON && NX_TODAY) return NX_TODAY;     /* 새 화면 확인용 예시 오늘 (미리보기 전용 · 평소 빈 값) */
   if(typeof IS_DEPLOY!=='undefined' && IS_DEPLOY){
     var d=new Date(); function p(n){ return (n<10?'0':'')+n; }
     return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
@@ -5925,7 +6276,8 @@ var loginRole = 'student';   /* 처음 열면 학생이 골라져 있음 (설계
 try{ var rr=localStorage.getItem('bio_role'); if(rr) loginRole=rr; }catch(e){}
 var loginErr = '';           /* 마지막 로그인 실패 안내 — 화면에 그대로 남겨 둡니다 */
 
-function viewLogin(){
+function viewLogin(){ return NX_ON? NX.login() : viewLoginLegacy(); }     /* 새 로그인 모양 (U2) — 스위치를 끄면 옛 모양 */
+function viewLoginLegacy(){
   var isS = loginRole==='student';
   return '<div class="card" style="margin-top:14px">'+
     /* 🎨 (27차) 바이오융합공학과 「동그래」 — 첫 화면 단조로움 해소.
@@ -5955,6 +6307,7 @@ function viewLogin(){
     (loginErr? '<div class="note r" style="margin-top:12px">'+loginErr+'</div>' : '')+
     (isS? '<div class="note" style="margin-top:12px">ℹ️ <b>회원가입이 없습니다.</b> 담당교수님이 출석부로 미리 등록해 두셨습니다. '+
           '이름과 학번만 넣으시면 바로 들어옵니다.</div>' : '')+
+    (NX_ON && PREVIEW ? NX.demoBox() : '')+      /* 미리보기(?demo=1)에서만: 교수 예시로 들어가기 · 화면 부품 */
     '</div>';
 }
 function pickRole(r){ loginRole=r; loginErr=''; try{localStorage.setItem('bio_role',r);}catch(e){} render(); }
@@ -6133,6 +6486,7 @@ function todoBand(){
 }
 
 function viewHome(){
+  if(NX_ON && !isProf()) return NX.stuHome();      /* 학생 새 홈 (U2) — 교수 홈은 U3 */
   var h = topbar() + todoBand() + (typeof ibFormCard==='function'? ibFormCard(false) : '') + '<div class="card"><h3>주차</h3>'+ weekGrid() +
     '<p class="muted" style="margin-top:8px">'+(function(){
       /* 🔴 배포본(IS_DEPLOY)은 「실제 오늘」을 씁니다(protoToday) — 「8/26」·「9/16」 가정 문구는 교내 시제품에서만 맞습니다 */
@@ -6257,7 +6611,7 @@ function viewStuPreview(){
   if(!isProf()) return topbar()+'<div class="card"><div class="note">교수만 볼 수 있는 화면입니다.</div></div>';
   var n=(VIEW.p&&VIEW.p.n)||curWeek(), def=wdef(n);
   var h=topbar('학생화면 미리보기');
-  h+='<div class="note a"><b>🔎 학생 화면 미리보기</b> — 학생이 <b>'+n+'주차</b>에 보는 화면 그대로입니다. '+
+  h+='<div class="note a"><b>🔎 학생 화면 미리보기</b> — 학생이 <b>'+n+'주차</b>에 보는 '+(NX_ON? '내용입니다. 배치와 모양은 학생 화면과 다를 수 있습니다. ' : '화면 그대로입니다. ')+
      '<b>여기서는 저장·제출·삭제가 되지 않습니다(읽기 전용).</b></div>';
   h+='<div class="card"><h3>주차 선택 <span class="muted">— 눌러서 그 주차 학생 화면을 봅니다</span></h3>'+
      '<div class="wpick">'+ WEEKDEF.map(function(d){
@@ -8747,7 +9101,7 @@ function weekProf(n, def){
   /* 📢📝 9주차(WK_MID) — 중간고사 점수 입력(R11) + 2회차(8주차) 발표평가 결과 공개(R9) */
   if(n===WK_MID){
     h += examInputCard('mid','중간고사',
-      '중간고사 점수는 여기서 입력합니다. 아래 버튼을 누르면 [최종 점수 계산] 화면의 중간고사 칸이 바로 열립니다. 저장한 뒤 '+(WK_MID+1)+'주차 화면에서 공개하기를 눌러야 학생이 본인 점수를 봅니다.');
+      '중간고사 점수는 여기서 입력합니다. 아래 버튼을 누르면 [최종 점수 계산] 화면의 중간고사 칸이 바로 열립니다. '+(NX_ON&&NX.framed()? '저장한 뒤 「점수·공개」에서 [공개하기]를 눌러야 학생이 「내 결과」에서 본인 점수를 봅니다.' : '저장한 뒤 '+(WK_MID+1)+'주차 화면에서 공개하기를 눌러야 학생이 본인 점수를 봅니다.'));
     h += discloseControlCard('r2','2회차 발표평가 결과 ('+WK_R2+'주차)',
       '학생은 '+WK_MID+'주차에서 우리 팀 총점과 팀간 순위(같은 반 안)를 봅니다. 교수·동료 세부 점수는 공개되지 않습니다.');
   }
@@ -8770,7 +9124,7 @@ function weekProf(n, def){
   if(n===15){
     /* 📝 기말고사 점수 입력(R11) + 📢 기말고사·3회차 발표평가 결과 공개(R9) */
     h += examInputCard('fin','기말고사',
-      '기말고사 점수는 여기서 입력합니다. 아래 버튼을 누르면 [최종 점수 계산] 화면의 기말고사 칸이 바로 열립니다. 저장한 뒤 아래 [학생 공개]를 해야 학생이 15주차에서 본인 점수만 봅니다.');
+      '기말고사 점수는 여기서 입력합니다. 아래 버튼을 누르면 [최종 점수 계산] 화면의 기말고사 칸이 바로 열립니다. '+(NX_ON&&NX.framed()? '저장한 뒤 「점수·공개」에서 [공개하기]를 눌러야 학생이 「내 결과」에서 본인 점수를 봅니다.' : '저장한 뒤 아래 [학생 공개]를 해야 학생이 15주차에서 본인 점수만 봅니다.'));
     h += discloseControlCard('fin','기말고사 점수',
       '학생은 15주차에서 본인 기말고사 점수만 봅니다.');
     h += discloseControlCard('r3','3회차 발표평가 결과 (13·14주차)',
@@ -12099,7 +12453,7 @@ function admSettings(){
       '팀 점수는 <b>세 분의 평균</b>입니다. ⛔ 선택지를 남겨 두지 않았습니다 — 잘못 건드리면 점수가 흔들립니다.</div>'+
           '<div class="chk"><input type="checkbox" '+(s.midFeedback?'checked':'')+' onchange="DB.d.settings.midFeedback=this.checked;DB.flush()"><span>'+WK_MID+'주차 「팀별 중간 피드백」을 쓴다</span></div>'+
     '<div class="chk"><input type="checkbox" '+(s.showGrade?'checked':'')+' onchange="DB.d.settings.showGrade=this.checked;DB.flush()"><span>점수를 학생에게 공개한다 <span class="muted">(기본 비공개)</span></span></div>'+
-    '<div class="note a">⚠️ 위 두 칸(중간 피드백·점수 공개)은 <b>지금 화면에 아무 영향이 없습니다</b>. 점수 공개는 각 주차 화면의 <b>[학생 공개]</b>에서 합니다.</div></div>';
+    '<div class="note a">⚠️ 위 두 칸(중간 피드백·점수 공개)은 <b>지금 화면에 아무 영향이 없습니다</b>. '+(NX_ON&&NX.framed()? '점수 공개는 「점수·공개」에서 합니다.' : '점수 공개는 각 주차 화면의 <b>[학생 공개]</b>에서 합니다.')+'</div></div>';
 }
 
 function saveMaxTeams(){
@@ -13877,6 +14231,7 @@ function discNotReady(what){
 
 /* ---- 교수 공개 컨트롤 카드 — 강좌마다 한 줄 ---- */
 function discloseControlCard(key, label, desc){
+  if(NX_ON && NX.framed() && VIEW.name==='week') return NX.discLine(key, label);      /* 공개 단추는 「점수·공개」 한 곳 (U3) */
   var cids = visibleClasses();
   var h = '<div class="card"><h3>📢 '+esc(label)+' <span class="muted">— 학생 공개</span></h3>'+
     '<p class="muted">'+esc(desc)+'</p>';
@@ -13918,7 +14273,7 @@ function examInputCard(k, label, desc){
       '<button class="btn" onclick="go(\'admin\',{p:\'final\'})">최종 점수 계산 전체 보기</button>'+
     '</div>'+
     '<div class="note">저장은 [최종 점수 계산] 화면의 <b>3. 출석·시험 점수 일괄 입력</b>에서 이루어지며, 그대로 성적 산정에 반영됩니다. '+
-      '입력만으로는 학생에게 보이지 않습니다 — 아래 [학생 공개]에서 공개해야 학생이 봅니다.</div></div>';
+      ''+(NX_ON&&NX.framed()? '「점수·공개」에서 공개해야 학생이 봅니다.' : '입력만으로는 학생에게 보이지 않습니다 — 아래 [학생 공개]에서 공개해야 학생이 봅니다.')+'</div></div>';
 }
 
 /* ==========================================================================
@@ -13950,6 +14305,8 @@ function stRoundResultCard(round, key){
   var me = SESS.me; if(!me) return '';
   var cid = me.classId;
   var label = discLabel(key);
+  if(NX_ON && NX.framed() && VIEW.name==='week' && !isProf()) return NX.resLine(key, label);     /* 결과는 「내 결과」 한 곳 (U5) */
+  if(NX_ON && VIEW.name==='stupreview') return NX.resLine(key, label);     /* 교수 미리보기도 학생과 같은 한 줄 */
   if(!discloseGet(cid, key)) return discPendingCard(label);
   var t = teamOf(me);
   if(!t) return '<div class="card"><h3>'+esc(label)+'</h3><div class="note a">아직 팀에 속해 있지 않아 팀 결과가 없습니다. 담당교수님께 문의하세요.</div></div>';
@@ -13993,6 +14350,8 @@ function stRoundResultCard(round, key){
 function stExamCard(key, label){
   var me = SESS.me; if(!me) return '';
   var cid = me.classId;
+  if(NX_ON && NX.framed() && VIEW.name==='week' && !isProf()) return NX.resLine(key, '본인 '+label+' 점수');
+  if(NX_ON && VIEW.name==='stupreview') return NX.resLine(key, '본인 '+label+' 점수');     /* 교수 미리보기도 학생과 같은 한 줄 */
   if(!discloseGet(cid, key)) return discPendingCard('본인 '+label+' 점수');
   var v, full;
   if(discRemote()){
@@ -14016,6 +14375,8 @@ function stFinalResult(){
   var me = SESS.me;
   if(!me) return '<div class="card"><div class="note a">학생 정보가 없습니다. 다시 로그인해 주세요.</div></div>';
   var cid = me.classId;
+  if(NX_ON && NX.framed() && VIEW.name==='week' && !isProf()) return NX.resLine('result', '최종 결과');
+  if(NX_ON && VIEW.name==='stupreview') return NX.resLine('result', '최종 결과');     /* 교수 미리보기도 학생과 같은 한 줄 */
   if(!discloseGet(cid, 'result')) return discPendingCard('최종 결과');
   var r, sum;
   if(discRemote()){
@@ -14052,7 +14413,7 @@ function stFinalResult(){
     '<tr class="alt"><td class="nw"><b>'+(attP? '출석 제외 합계' : '합계')+'</b></td><td class="num"><b>'+sumShown+'</b></td>'+
       '<td class="num tot"><b>'+r1d(r.total)+'</b></td></tr>'+
     '</table></div>'+
-    '<div class="note">🔒 이 화면에는 <b>본인 점수만</b> 나옵니다. 발표평가(발표1·2·최종발표)는 팀 점수를 바탕으로 합니다. '+presDiffNote()+' '+
+    '<div class="note">🔒 이 화면에는 <b>본인 점수만</b> 나옵니다. '+'발표평가(발표1·2·최종발표)는 팀 점수를 바탕으로 합니다. '+presDiffNote()+' '+
       '다른 학생의 점수·석차는 공개되지 않습니다.<br>'+
       '⛔ 이 점수는 <b>학점(A+·A·B…)이 아닙니다.</b> 학점은 담당교수님이 따로 판정하십니다.</div></div>';
 }
@@ -14060,7 +14421,7 @@ function stFinalResult(){
 /* ---- 교수 화면 — 16주차 최종결과 공개 컨트롤 + 현황 ---- */
 function weekProfResult(cids){
   var h = '<div class="card"><h2>최종 결과 확인 <span class="muted">— 16주차</span></h2>'+
-    '<p class="muted">학생은 이 주차에서 <b>본인의 6개 분야 점수 + 총합(100점)</b>을 봅니다. 본인 것만 보입니다.</p>'+
+    '<p class="muted">'+(NX_ON&&NX.framed()? '학생은 「내 결과」에서 <b>본인의 6개 분야 점수 + 총합(100점)</b>을 봅니다.' : '학생은 이 주차에서 <b>본인의 6개 분야 점수 + 총합(100점)</b>을 봅니다.')+' 본인 것만 보입니다.</p>'+
     '<div class="note r">🔴 공개하기 전에 <b>[최종 점수 계산]에서 모든 점수가 채워졌는지</b> 꼭 확인하십시오. 덜 찬 상태로 공개하면 학생이 실제보다 낮은 총점을 보게 됩니다.</div>';
   /* 강좌별 완성도 */
   h += '<div class="scroll"><table><tr><th>강좌</th><th class="c">점수 다 찬 학생</th><th class="c">공개</th></tr>'+
@@ -18052,8 +18413,8 @@ function admQR(){
       '<span class="k">로그인</span><span>[학생]을 고르고 <b>이름 + 학번</b>을 넣으면 들어옵니다. '+
         '<span class="muted">비밀번호도 회원가입도 없습니다.</span></span>'+
     '</div>'+
-    (IS_DEPLOY? '' : '<div class="note a">⚠️ <b>아직 올리지 않은 주소입니다.</b> 배포 전에는 이 QR을 찍어도 열리지 않습니다. '+
-      '(설계서 G-1 — 조직 <b>dmu-bio</b>에 저장소 <b>pbl</b>을 만들어 올린 뒤에 쓸 수 있습니다.)</div>')+
+    (NX_ON && !NX.legacy? '' : (IS_DEPLOY? '' : '<div class="note a">⚠️ <b>아직 올리지 않은 주소입니다.</b> 배포 전에는 이 QR을 찍어도 열리지 않습니다. '+
+      '(설계서 G-1 — 조직 <b>dmu-bio</b>에 저장소 <b>pbl</b>을 만들어 올린 뒤에 쓸 수 있습니다.)</div>'))+
     '<div class="menu">'+
       '<button class="btn pri" onclick="qrFull()">🔍 크게 띄우기 (강의실 화면용)</button>'+
       '<button class="btn" onclick="window.print()">인쇄</button>'+
@@ -18916,15 +19277,949 @@ var DBR = {
 /* ==========================================================================
    14. 그리기 · 시작
    ========================================================================== */
+
+/* ==========================================================================
+   새 화면 (U1) — 공통 부품 · 학생/교수 새 틀 · 교수 예시 입장 · 화면 부품 모음
+   --------------------------------------------------------------------------
+   ▸ 켜고 끄기 : 코드 맨 위 NX_ON. true = 새 틀(아래 탭·왼쪽 메뉴)로 감싸 보여 줌, false = 고치기 전과 똑같음.
+   ▸ U1 범위 : 틀과 메뉴 이동까지. 각 칸의 본문은 아직 새 화면이 없어 「기존 화면을 그대로 틀 안에 담고」,
+              대응하는 옛 화면이 없는 학생 메뉴(주차·내 결과·우리 팀)만 「준비 중」 빈 화면을 보여 줍니다.
+   ▸ 건드리지 않는 것 : 점수 계산 · 공개 판정 · 제출·저장 · A4 출력물 · 로그인·권한 판정 · 서버 자료 읽기.
+   ▸ 미리보기 전용 : 「교수 예시로 들어가기」·「화면 부품」 입구는 PREVIEW(?demo=1) 일 때만 만들어집니다.
+   ========================================================================== */
+var NX_NOFRAME = {login:1, about:1, nxparts:1,
+                  tulog:1, svprint:1, score:1, actlog:1, reports:1, svone:1, exlog:1, wplan:1, introdoc:1};   /* 틀로 감싸지 않는 화면(로그인·A4 출력본) */
+var NX_PRINT   = {tulog:1, svprint:1, score:1, actlog:1, reports:1, svone:1, exlog:1, wplan:1, introdoc:1};
+var NX = {
+  typing:false,          /* 글자를 넣는 중인지 — 폰에서 아래 탭을 숨김 */
+  legacy:false,          /* 교수가 [옛 화면으로]를 눌렀는지 (주소 방식 아님, 이 화면을 연 동안만) */
+  /* ---- 선 아이콘 한 벌 (21종, 두께 1.8) ---- */
+  ICONS:{
+    home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
+    team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.7 6 5.5"/>',
+    score:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+    doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    check:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+    qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4M14 21h.01"/>',
+    up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    down:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+    eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+    edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+    ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
+  },
+  sprite:function(){
+    var s='<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>';
+    for(var k in NX.ICONS) s+='<symbol id="nx-i-'+k+'" viewBox="0 0 24 24">'+NX.ICONS[k]+'</symbol>';
+    return s+'</defs></svg>';
+  },
+  init:function(){
+    if(!NX_ON || NX._inited) return; NX._inited=true;
+    var d=document.createElement('div'); d.id='nxSprite'; d.innerHTML=NX.sprite(); document.body.insertBefore(d, document.body.firstChild);
+    /* 입력칸에 글자를 넣는 동안 아래 탭 숨김 (폰·펼친 폰). render 가 body class 를 다시 쓰므로 상태도 따로 기억합니다 */
+    document.addEventListener('focusin', function(e){
+      if(e.target && e.target.matches && e.target.matches('textarea,select,input:not([type=checkbox]):not([type=radio])')){
+        clearTimeout(NX._typeT); NX.typing=true; document.body.classList.add('nx-typing'); } });
+    /* 🔴 U4 — 바로 되살리면 화면 아래 [제출]을 누르는 순간 아래 탭이 그 위에 나타나 누름이 사라집니다. 잠깐 늦춥니다 */
+    document.addEventListener('focusout', function(){ clearTimeout(NX._typeT);
+      NX._typeT=setTimeout(function(){ NX.typing=false; document.body.classList.remove('nx-typing'); }, 350); });
+    window.addEventListener('resize', NX.syncTop);
+  },
+  /* 맨 위 미리보기 띠가 있으면 왼쪽 메뉴가 그 아래에서 시작하도록 높이를 알려 줍니다 */
+  syncTop:function(){
+    try{ var pb=document.getElementById('previewBar'); document.documentElement.style.setProperty('--nx-top', (pb? pb.offsetHeight:0)+'px'); }catch(e){}
+  },
+
+  /* ---- 부품 ---- */
+  ico:function(n,small){ return '<svg class="nx-i'+(small?' nx-s':'')+'" aria-hidden="true" focusable="false"><use href="#nx-i-'+n+'"/></svg>'; },
+  /* 배지 4종: ok=완료 · todo=확인 필요 · now=진행 · wait=대기 (선 아이콘 + 글자) */
+  badge:function(kind,text){
+    var ic={ok:'ok',todo:'alert',now:'clock',wait:'inbox'}[kind]||'inbox';
+    return '<span class="nx-bg '+(kind==='wait'?'':kind)+'">'+NX.ico(ic,true)+text+'</span>';
+  },
+  /* 단추 4종: main(주) · sub(보조) · txt(글자) · quiet(조용한 글자) */
+  btn:function(label,kind,attrs,extra){ return '<button type="button" class="nx-btn nx-'+kind+(extra?' '+extra:'')+'" '+(attrs||'')+'>'+label+'</button>'; },
+  card:function(title,body,cls){ return '<div class="nx-card'+(cls?' '+cls:'')+'">'+(title?'<h3>'+title+'</h3>':'')+body+'</div>'; },
+  tile:function(ic,label,attrs){ return '<button type="button" class="nx-tile" '+(attrs||'')+'>'+NX.ico(ic)+label+'</button>'; },
+  /* 숫자 카드: 상태 칩(확인 필요 · 이상 없음 · 정보) + 큰 숫자 + 이름. info=1 이면 0 보다 커도 「정보」 */
+  stat:function(n,label,alert,attrs,info){
+    var tone=info? 'now' : (alert? 'todo' : 'ok');
+    return '<button type="button" class="nx-stat'+(alert?' alert':'')+'" '+(attrs||'')+'>'+
+      NX.badge(tone, {todo:'확인 필요',ok:'이상 없음',now:'정보'}[tone])+'<b>'+n+'</b><span class="nx-statl">'+label+'</span></button>'; },
+  chip:function(label,on,attrs){ return '<button type="button" class="nx-chip'+(on?' on':'')+'" '+(attrs||'')+'>'+label+'</button>'; },
+  /* 탭: 칩 줄. 같은 g 의 pane 을 눌러서 바꿉니다 */
+  tabs:function(g,items,first){ return '<div class="nx-tabs" data-g="'+g+'">'+items.map(function(x,i){ return NX.chip(x,(first||0)===i,'data-t="'+i+'" onclick="NX.pick(this)"'); }).join('')+'</div>'; },
+  pane:function(g,i,body,first){ return '<div class="nx-pane'+((first||0)===i?' on':'')+'" data-g="'+g+'" data-t="'+i+'">'+body+'</div>'; },
+  pick:function(el){
+    var par=el.parentNode; par.querySelectorAll('.nx-chip').forEach(function(x){ x.classList.toggle('on', x===el); });
+    var g=par.getAttribute('data-g'); if(!g) return;
+    var root=par.parentNode; root.querySelectorAll('.nx-pane[data-g="'+g+'"]').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-t')===el.getAttribute('data-t')); });
+  },
+  pts:function(on){ return '<div class="nx-pts">'+[1,2,3,4].map(function(p){ return '<button type="button" class="'+(p===on?'on':'')+'" onclick="NX.pickOne(this)">'+p+'</button>'; }).join('')+'</div>'; },
+  pickOne:function(el){ el.parentNode.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===el); }); },
+  sw:function(on,label){ return '<button type="button" class="nx-sw'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+label+'" onclick="NX.tg(this)"></button>'; },
+  tg:function(el){ var on=!el.classList.contains('on'); el.classList.toggle('on',on); el.setAttribute('aria-checked',on?'true':'false'); },
+  /* 표: 가로 스크롤 상자 안에 */
+  table:function(head,rows,minw){ return '<div class="nx-tw"><table class="nx-tbl"'+(minw?' style="min-width:'+minw+'px"':'')+'><tr>'+head+'</tr>'+rows+'</table></div>'; },
+  /* 입력칸: 높이 44, 오류는 빨간 테두리 + 아래 글자, 필수는 빨간 별표 */
+  field:function(label,inner,o){ o=o||{};
+    return '<div class="nx-fld'+(o.err?' err':'')+'"><label class="nx-lab">'+label+(o.req?' <span class="req">*</span>':'')+'</label>'+inner+
+           '<div class="nx-errmsg">'+NX.ico('alert',true)+(o.err||'')+'</div></div>'; },
+  empty:function(ic,t,btn,bad){ return '<div class="nx-empty'+(bad?' bad':'')+'">'+NX.ico(ic)+'<b>'+t+'</b>'+(btn||'')+'</div>'; },
+  loading:function(){ return '<div role="status" aria-label="불러오는 중"><div class="nx-skel" style="width:60%"></div><div class="nx-skel"></div><div class="nx-skel" style="width:80%"></div></div>'; },
+  banner:function(kind,msg,retry){ return '<div class="nx-banner '+kind+'" role="status">'+NX.ico(kind==='err'?'alert':'ok',true)+'<span>'+msg+'</span><span class="nx-sp"></span>'+(retry||'')+'</div>'; },
+  confirmDemo:function(){ APP.confirm('삭제하시겠습니까?', function(){ toast('삭제했습니다'); }, '확인'); },
+
+  /* ---- 새 틀 ---- */
+  /* 이 화면을 틀로 감쌀지 — 로그인 전·로그인 화면·앱 소개·A4 출력본·화면 부품은 감싸지 않고, 교수가 [옛 화면으로]를 누른 동안도 감싸지 않습니다 */
+  framed:function(){ return !!(SESS.acc && !NX_NOFRAME[VIEW.name] && !(isProf() && NX.legacy)); },
+  cls:function(){ return (NX_ON && (VIEW.name==='nxparts' || NX.framed()))? ('nx-on'+(NX.typing?' nx-typing':'')) : (NX_ON && VIEW.name==='login'? 'nx-login' : ''); },
+  items:function(){
+    if(!isProf()) return [['home','home','홈'],['weeks','cal','주차'],['results','star','내 결과'],['team','team','우리 팀']];
+    var l=[['home','home','홈'],['people','team','학생·팀'],['score','score','점수·공개'],['docs','doc','문서']];
+    if(isSuper()) l.push(['set','gear','설정']);
+    return l;
+  },
+  /* 메뉴 칸 → 지금 있는 화면 (새 본문은 U2~U8에서 교체) */
+  GOTO:{
+    student:{home:['home'], weeks:['nxweeks'], results:['nxres'], team:['nxteam']},
+    prof:{home:['home'], people:['admin',{p:'students'}], score:['nxscore'], docs:['nxdocs'], set:['nxset']}
+  },
+  go:function(k){ var m=NX.GOTO[isProf()?'prof':'student'][k]; if(m) go(m[0], m[1]); },
+  /* 지금 화면이 어느 메뉴 칸에 속하는지 */
+  key:function(){
+    var n=VIEW.name, p=(VIEW.p&&VIEW.p.p)||'';
+    if(!isProf()){ if(n==='nxsoon') return (VIEW.p&&VIEW.p.m)||'home'; if(n==='week'||n==='nxweeks') return 'weeks'; if(n==='nxres') return 'results'; if(n==='nxteam'||n==='about') return 'team'; return 'home'; }
+    if(n==='admin'){
+      if(['students','teams','qr','roster'].indexOf(p)>=0) return 'people';
+      if(['grade','final','dash','profeval'].indexOf(p)>=0) return 'score';
+      if(['down'].indexOf(p)>=0) return 'docs';
+      if(['settings','profacc','audit','check','demo'].indexOf(p)>=0) return 'set';
+      return 'home';
+    }
+    if(n==='nxscore') return 'score';
+    if(n==='nxset') return 'set';
+    if(n==='nxdocs'||n==='outputs'||n==='svreport') return 'docs';
+    return 'home';
+  },
+  /* 메뉴(아래 탭·왼쪽 메뉴·화면 위 탭)로 바로 가는 맨 위 화면 — 여기서는 「뒤로」를 두지 않습니다 */
+  isRoot:function(){
+    var n=VIEW.name, p=(VIEW.p&&VIEW.p.p)||'';
+    if(n==='nxweeks'||n==='nxres'||n==='nxteam') return true;
+    if(!isProf()) return false;
+    if(n==='nxscore'||n==='nxdocs'||n==='nxset') return true;
+    return n==='admin' && ['students','teams','qr','grade','dash'].indexOf(p)>=0;
+  },
+  who:function(){
+    var a=SESS.acc; if(!a) return '';
+    if(!isProf() && SESS.me){ var t=teamOf(SESS.me);
+      return clsFull(SESS.me.classId)+' · '+(t? (t.no+'팀 「'+t.name+'」') : (teamPending(SESS.me.classId)? '팀은 2주차에 정해집니다' : '아직 팀 없음')); }
+    return (SESS.role==='super'?'슈퍼 관리자 · ':'교수 · ')+myClass()+' 강좌 담당';
+  },
+  exit:function(){ APP.confirm('나가시겠습니까?', function(){ NX.legacy=false; APP.logout(); }, '확인'); },
+  setLegacy:function(v){ if(!isProf()) return; NX.legacy=!!v; render(); },
+  shell:function(h){
+    var key=NX.key(), a=SESS.acc;
+    var nav='<nav class="nx-nav" aria-label="메뉴"><div class="nx-logo">바이오기초설계</div>'+NX.items().map(function(x){
+      return '<button type="button" class="'+(x[0]===key?'on':'')+'"'+(x[0]===key?' aria-current="page"':'')+' onclick="NX.go(\''+x[0]+'\')">'+NX.ico(x[1])+'<span>'+x[2]+'</span></button>'; }).join('')+'</nav>';
+    var seg = isProf()? '<span class="nx-seg"><button type="button" class="'+(SESS.scope==='mine'?'on':'')+'" onclick="APP.scope(\'mine\')">내 강좌</button>'+
+                        '<button type="button" class="'+(SESS.scope==='all'?'on':'')+'" onclick="APP.scope(\'all\')">전체</button></span>' : '';
+    var root=NX.isRoot();
+    var top='<header class="nx-top"><div class="nx-row">'+(canBack() && !root? NX.btn('‹ 뒤로','txt','onclick="goBack()"'):'')+
+      '<span class="nx-ttl">바이오기초설계</span><span class="nx-sp"></span>'+seg+(PREVIEW? NX.btn('부품','txt','onclick="go(\'nxparts\')" aria-label="화면 부품"') : '')+NX.btn('나가기','sub','onclick="NX.exit()"','nx-sm')+'</div>'+
+      '<div class="nx-subrow"><span>'+esc(a.name)+' · '+esc(NX.who())+(SESS.scope==='all'?' · 전체 보기(다른 강좌는 조회만)':'')+'</span>'+
+      (isProf() && VIEW.name==='stupreview'? NX.badge('now','학생화면 미리보기') : '')+'<span class="nx-sp"></span>'+
+      (isProf()? NX.btn('옛 화면으로','txt','onclick="NX.setLegacy(true)"') : '')+'</div></header>';
+    var sub=isProf() && NX.subTabs? NX.subTabs() : '';
+    return '<div class="nx-shell nx-scope">'+top+nav+'<main class="nx-content"><div class="nx-body'+(root?' nx-root':'')+'">'+sub+h+'</div></main></div>';
+  },
+  legacyBar:function(){ return '<div class="nx-legacy noprint nx-scope"><span>옛 화면</span><span class="nx-sp"></span>'+NX.btn('새 화면으로','sub','onclick="NX.setLegacy(false)"','nx-sm')+'</div>'; },
+  /* render() 가 화면 html 을 다 만든 뒤 부르는 곳 — 감쌀 화면이 아니면 그대로 돌려줍니다 */
+  wrap:function(h){
+    if(!SESS.acc){ NX.legacy=false; return h; }
+    if(NX_NOFRAME[VIEW.name]) return h;
+    if(isProf() && NX.legacy) return NX.legacyBar()+h;
+    return NX.shell(h);
+  },
+  /* 학생 메뉴 중 새 본문이 아직 없는 칸 */
+  soon:function(){
+    var m=(VIEW.p&&VIEW.p.m)||'', nm={weeks:'주차',results:'내 결과',team:'우리 팀'}[m]||'';
+    return '<h2 class="nx-pg">'+esc(nm)+'</h2>'+NX.card('', NX.empty('inbox','준비 중', NX.btn('홈으로','sub','onclick="go(\'home\')"')));
+  },
+  /* ---- 교수 예시로 들어가기 (미리보기 전용) — 실제 교번 없이 세션값만 채웁니다. 운영 로그인(doLogin)은 건드리지 않습니다 ---- */
+  demoBox:function(){
+    if(!(NX_ON && PREVIEW)) return '';
+    return '<div class="nx-demo" id="nxDemo"><div class="nx-muted">교수 예시</div>'+
+      '<div class="nx-demo-b">'+NX.btn('일반 교수','sub','onclick="NX.demoProf(\'prof\')"','nx-sm')+NX.btn('슈퍼 관리자','sub','onclick="NX.demoProf(\'super\')"','nx-sm')+
+      NX.btn('화면 부품','txt','onclick="go(\'nxparts\')"')+'</div></div>';
+  },
+  demoProf:function(role){
+    if(!(NX_ON && PREVIEW)) return;                                   /* 이중 잠금: 미리보기가 아니면 아무것도 하지 않음 */
+    var a=DB.one('accounts', function(x){ return x.role===role; });
+    if(!a){ toast('예시 교수 계정을 찾지 못했습니다.'); return; }
+    resetUserInputState();
+    SESS.acc=a; SESS.role=a.role; SESS.me=null; SESS.scope='mine'; NX.legacy=false; saveSess();
+    go('home');
+  },
+  /* ---- 화면 부품 모음 (미리보기 전용) ---- */
+  parts:function(){
+    var B=NX, ic=B.ico;
+    var btns='<div class="nx-row">'+B.btn('주 단추','main','onclick="toast(\'눌렀습니다\')"')+B.btn('보조 단추','sub','onclick="toast(\'눌렀습니다\')"')+B.btn('글자 단추','txt','onclick="toast(\'눌렀습니다\')"')+B.btn('조용한 글자','quiet','onclick="NX.confirmDemo()"')+B.btn('비활성','main','disabled')+B.btn('작은 단추','sub','onclick="toast(\'눌렀습니다\')"','nx-sm')+'</div>';
+    var cards=B.card('강조 카드','<span class="nx-muted">화면당 1개</span>','focus')+B.card('기본 카드','<span class="nx-muted">여러 개</span>')+
+      '<div class="nx-tiles">'+B.tile('doc','타일','onclick="toast(\'눌렀습니다\')"')+B.tile('qr','타일','onclick="toast(\'눌렀습니다\')"')+'</div><div class="nx-gap"></div>'+
+      '<div class="nx-stats">'+B.stat('24','숫자 카드',0,'onclick="toast(\'눌렀습니다\')"')+B.stat('3','확인 필요',1,'onclick="toast(\'눌렀습니다\')"')+'</div>';
+    var badges='<div class="nx-row">'+B.badge('ok','완료')+B.badge('todo','확인 필요')+B.badge('now','진행 중')+B.badge('wait','대기')+'</div>';
+    var tbl=B.table('<th>이름</th><th class="c">점수</th><th class="c">상태</th><th>비고</th><th>마감</th><th>담당</th>',
+      '<tr><td>1팀</td><td class="c">88.4</td><td class="c">'+B.badge('ok','완료')+'</td><td>예시</td><td>12/16</td><td>교수 A</td></tr>'+
+      '<tr><td>2팀</td><td class="c">—</td><td class="c">'+B.badge('todo','미입력')+'</td><td>예시</td><td>12/16</td><td>교수 B</td></tr>',520);
+    var inputs=B.field('기본','<input type="text" class="nx-in" placeholder="입력">',{req:1})+
+      B.field('오류','<input type="text" class="nx-in" value="abc">',{req:1,err:'값을 확인해 주세요'})+
+      B.field('선택칸','<select class="nx-in"><option>선택</option><option>둘째</option></select>')+
+      B.field('비활성','<input type="text" class="nx-in" value="수정 불가" disabled>');
+    var picks='<label class="nx-chk"><input type="checkbox" checked>체크</label><div class="nx-gap"></div><label class="nx-chk"><input type="radio" name="nxr" checked>선택</label><div class="nx-gap"></div>'+
+      '<div class="nx-lab">4점 척도</div>'+B.pts(3)+'<div class="nx-row" style="margin-top:8px">'+B.sw(1,'켜기')+'<span class="nx-muted">스위치</span></div><div class="nx-gap"></div>'+
+      '<div class="nx-bar" aria-label="진행 막대"><i style="width:60%"></i></div>';
+    var tabs=B.tabs('pt',['탭 1','탭 2'])+B.pane('pt',0,'<span class="nx-muted">탭 1 내용</span>')+B.pane('pt',1,'<span class="nx-muted">탭 2 내용</span>')+
+      '<div class="nx-steps">'+B.chip('① 단계',1,'onclick="NX.pick(this)"')+B.chip('② 단계',0,'onclick="NX.pick(this)"')+B.chip('③ 단계',0,'onclick="NX.pick(this)"')+'</div>';
+    var alerts='<div class="nx-row">'+B.btn('확인창 열기','sub','onclick="NX.confirmDemo()"')+B.btn('알림 띠','sub','onclick="toast(\'저장했습니다\')"')+'</div><div class="nx-gap"></div>'+
+      B.banner('ok','저장했습니다')+B.banner('err','저장하지 못했습니다',B.btn('다시 시도','sub','onclick="toast(\'다시 시도합니다\')"','nx-sm'));
+    var icons='<div class="nx-row" style="gap:16px;color:var(--nx-blue)">'+Object.keys(B.ICONS).map(function(n){ return ic(n); }).join('')+'</div>';
+    var type='<div class="nx-muted">여백 4 · 8 · 12 · 16 · 24</div><div style="font-size:var(--nx-t1);font-weight:800">22 화면 제목</div><div style="font-size:var(--nx-t2);font-weight:800">17 카드 제목</div><div>15 본문 · 단추</div><div class="nx-muted">13 보조 · 표시</div><div style="font-size:var(--nx-tn);font-weight:800">28 숫자</div>';
+    return '<div class="nx-parts nx-scope"><header class="nx-top"><div class="nx-row"><span class="nx-ttl">화면 부품</span><span class="nx-sp"></span>'+
+        B.btn('닫기','sub','onclick="go(SESS.acc?\'home\':\'login\')"','nx-sm')+'</div></header><div class="nx-body"><div class="nx-grid2">'+
+      B.card('단추 4종',btns)+B.card('카드 4종',cards)+B.card('배지 4종',badges)+B.card('표 (가로 스크롤 상자)',tbl)+
+      B.card('입력칸 · 선택칸',inputs)+B.card('선택 · 점수 · 스위치',picks)+B.card('탭 · 단계 (칩)',tabs)+B.card('확인창 · 알림 띠',alerts)+
+      B.card('빈 화면','<div class="nx-dash">'+B.empty('inbox','제출 없음',B.btn('제출하기','main','onclick="toast(\'눌렀습니다\')"','nx-sm'))+'</div>')+
+      B.card('불러오는 중',B.loading())+
+      B.card('오류 화면',B.empty('alert','불러오지 못했습니다',B.btn('다시 시도','sub','onclick="toast(\'다시 시도합니다\')"','nx-sm'),1))+
+      B.card('아이콘 한 벌 (21종)',icons)+B.card('여백 · 글자',type)+
+      B.card('예시 날짜 (빈 기간 홈 확인)','<div class="nx-tabs">'+B.chip('원래대로',!NX_TODAY,'onclick="NX.demoDay(\'\')"')+B.chip('4주차 수업일',0,'onclick="NX.demoDay(\'wk4\')"')+B.chip('개강 전',0,'onclick="NX.demoDay(\'before\')"')+B.chip('수업 없는 주',0,'onclick="NX.demoDay(\'skip\')"')+B.chip('학기 종료',0,'onclick="NX.demoDay(\'end\')"')+'</div><span class="nx-muted">지금 오늘 = '+esc(protoToday())+'</span>')+'</div></div></div>';
+  }
+};
+NX.init();
+
+/* ==========================================================================
+   새 화면 (U2) — 학생 기본: 로그인 · 홈 · 주차 · 우리 팀 · 내 결과
+   --------------------------------------------------------------------------
+   ▸ NX_ON 이 켜졌을 때만 쓰입니다(꺼지면 viewLogin·viewHome 이 옛 모양 그대로).
+   ▸ 숫자는 옛 판정·계산 함수(wState · hasSubmitted · wkSvOn · evalTargets · interState · intraState ·
+     evalActiveMates · discloseGet · studentBadge · curWeek)를 그대로 불러 셉니다. 새 판정 규칙 없음.
+   ▸ 점수 계산 · 공개 판정 · 제출·저장 · 로그인 확인(doLogin)은 건드리지 않습니다.
+   ========================================================================== */
+/* ---- 학생이 이 기기에서 열어 본 공개 결과 (「새로 공개된 결과」 숫자의 기준 · 서버 자료를 늘리지 않음) ---- */
+NX.seenKey=function(){ return 'bio_nx_seen_'+(SESS.me? SESS.me.id : '-'); };
+NX.seenGet=function(){ try{ var v=JSON.parse(localStorage.getItem(NX.seenKey())||'[]'); return Array.isArray(v)? v : []; }catch(e){ return []; } };
+NX.seenAdd=function(keys){
+  if(!SESS.me || !keys || !keys.length) return;
+  var cid=SESS.me.classId, cur=NX.seenGet(), ch=false;
+  keys.forEach(function(k){ if(discloseGet(cid,k) && cur.indexOf(k)<0){ cur.push(k); ch=true; } });   /* 공개된 것만 「봤다」로 칩니다 */
+  if(ch){ try{ localStorage.setItem(NX.seenKey(), JSON.stringify(cur)); }catch(e){} }
+};
+/* 옛 주차 화면 중 공개 결과가 나오는 곳 (weekStudent 와 같은 조건) */
+NX.wkKeys=function(n){
+  var d=wdef(n); if(!d) return [];
+  if(d.kind==='finaltopic') return ['r1'];
+  if(d.kind==='notice' && n===WK_MID) return ['r2'];
+  if(d.kind==='activity' && n===WK_MID+1) return ['mid'];
+  if(d.kind==='final') return ['r3','fin'];
+  if(d.kind==='result') return ['result'];
+  return [];
+};
+/* 옛 주차 화면이 본문을 보여 주는 때 (viewWeek 의 locked 판정과 같은 식 — 잠금 화면이면 결과를 본 것이 아님) */
+NX.weekShown=function(n){
+  var w=wrow(n)||{}, d=wdef(n); if(!d) return false;
+  var pastClosed=!!(w.state==='닫힘' && d.date && d.date < nowStr().slice(0,10));
+  return !(w.state==='닫힘' && !previewOpen[n] && !pastClosed);
+};
+NX.keyWk=function(k){
+  return {r1:wkOf(function(d){ return d.kind==='finaltopic'; }), r2:WK_MID, mid:WK_MID+1,
+          r3:wkOf(function(d){ return d.kind==='final'; }), fin:wkOf(function(d){ return d.kind==='final'; }),
+          result:wkOf(function(d){ return d.kind==='result'; })}[k];
+};
+
+/* ---- 오늘이 수업 기간의 어디인가 (빈 기간 3상태) ---- */
+NX.phase=function(){
+  var t=protoToday(), first=WEEKDEF[0], last=WEEKDEF[WEEKDEF.length-1], i;
+  if(dayDiff(first.date,t)<0) return {k:'before', next:first};                       /* 개강 전 */
+  if(dayDiff(last.date,t)>=7) return {k:'end'};                                      /* 16주 이후 · 방학 */
+  for(i=0;i<7;i++){ var sk=weekSkipOf(isoAdd(t,-i));                                  /* 수업 없는 주(WEEK_SKIP) */
+    if(sk) return {k:'skip', skip:sk, next:WEEKDEF.filter(function(d){ return dayDiff(t,d.date)>0; })[0]}; }
+  var n=curWeek(); return {k:'now', n:n, def:wdef(n)};
+};
+
+/* ---- 평가 주차에서 아직 안 낸 것 (옛 평가 화면 stEval 이 세는 것과 같은 함수로) ---- */
+NX.evalLeft=function(d){
+  var me=SESS.me, t=me && teamOf(me), r={inter:0,intra:0};
+  if(!t || !d || d.kind!=='eval' || wState(d.n)==='닫힘') return r;               /* 닫힌 주차는 더 낼 수 없음(옛 화면과 같음) */
+  r.inter=evalTargets(d).filter(function(x){ return interState(d.round,x.id)!==1; }).length;
+  if(!d.joint || d.intra) r.intra=evalActiveMates(t.id,me.id,d.round).filter(function(m){ return intraState(d.round,m.st.id)!==1; }).length;
+  return r;
+};
+/* 그대로 센 값 (빈 기간 규칙을 얹기 전) */
+NX.stuRaw=function(){
+  var me=SESS.me, r={inter:0,intra:0,owe:0,res:0,interWk:0,intraWk:0,oweWk:[],resKeys:[],owes:{}};
+  if(!me) return r;
+  WEEKDEF.forEach(function(d){
+    if(d.kind!=='eval') return;
+    var e=NX.evalLeft(d);
+    if(e.inter){ r.inter+=e.inter; r.interWk=r.interWk||d.n; r.owes[d.n]=1; }
+    if(e.intra){ r.intra+=e.intra; r.intraWk=r.intraWk||d.n; r.owes[d.n]=1; }
+  });
+  /* 옛 홈 「이번 주 할 일」(todoBand) 이 쓰던 조건 그대로 */
+  r.oweWk=WEEKDEF.filter(function(d){ return wState(d.n)==='열림' && (d.kind!=='notice' || wkSvOn(me.classId,d.n)) && d.kind!=='result' && !noInputWeek(d) && !hasSubmitted(me,d.n); })
+                 .map(function(d){ return d.n; });
+  r.owe=r.oweWk.length; r.oweWk.forEach(function(n){ r.owes[n]=1; });
+  var seen=NX.seenGet();
+  DISC_KEYS.forEach(function(k){ if(discloseGet(me.classId,k) && seen.indexOf(k)<0) r.resKeys.push(k); });
+  r.res=r.resKeys.length;
+  return r;
+};
+/* 홈 숫자 카드 네 개 — 개강 전·학기 종료에는 낼 것을 세지 않음(설계안 3-5) */
+NX.stuNums=function(){
+  var r=NX.stuRaw(), k=NX.phase().k;
+  if(k==='before' || k==='end'){ r.inter=0; r.intra=0; r.owe=0; r.interWk=0; r.intraWk=0; r.oweWk=[]; }
+  return r;
+};
+
+/* 주차 상태 배지 — 옛 studentBadge 의 판정을 그대로 쓰고 이모지만 떼어 선 아이콘 배지로 */
+NX.wkBadge=function(n){
+  var d=wdef(n), b=studentBadge(n), txt=String(b.t).replace(/^[^0-9A-Za-z\uAC00-\uD7A3]+/,'');
+  var k={green:'ok',red:'todo',amber:'now',gray:'wait'}[b.c]||'wait';
+  if(txt==='입력 없음' || txt==='안내만') txt='낼 것 없음';
+  var e=NX.evalLeft(d);
+  if(d.kind==='eval' && (e.inter||e.intra)){ k='todo'; txt='평가 남음'; }
+  return NX.badge(k, esc(txt));
+};
+
+/* ---- 로그인 (모양만 새로 · doLogin 은 그대로) ---- */
+NX.loginImg=function(){
+  if(NX._img===undefined){ var m=viewLoginLegacy().match(/<img[^>]*>/); NX._img=m? m[0] : ''; }
+  return NX._img;
+};
+NX.login=function(){
+  var isS=(loginRole==='student');
+  return '<div class="nx-scope nx-lg"><div class="nx-card">'+
+    '<div class="nx-lgt">'+NX.loginImg()+'<div class="nx-muted">바이오융합공학과</div><h1 class="nx-pg">바이오기초설계</h1></div>'+
+    '<div class="nx-role" role="group" aria-label="구분">'+
+      '<button type="button" class="nx-chip'+(isS?' on':'')+'" onclick="pickRole(\'student\')">학생</button>'+
+      '<button type="button" class="nx-chip'+(!isS?' on':'')+'" onclick="pickRole(\'prof\')">교수</button></div>'+
+    NX.field('이름','<input type="text" class="nx-in" id="inName" placeholder="이름">',{req:1})+
+    NX.field(isS?'학번':'교번','<input type="text" class="nx-in" id="inNum" inputmode="numeric" autocomplete="off" placeholder="숫자만">',{req:1})+
+    '<div class="nx-gap"></div>'+
+    (loginErr? NX.banner('err',loginErr) : '')+
+    NX.btn('로그인','main','onclick="doLogin()"','nx-full')+'<div class="nx-gap"></div>'+
+    NX.btn('앱 소개','sub','onclick="go(\'about\')"','nx-full')+
+    (isS? '<div class="nx-muted nx-lgn">회원가입 없이 이름·학번으로 로그인</div>' : '')+
+    NX.demoBox()+
+  '</div></div>';
+};
+
+/* ---- 학생 홈 ---- */
+NX.stuNone=function(){ return NX.card('', NX.empty('alert','학생 정보가 없습니다', NX.btn('로그인으로','main','onclick="APP.logout()"','nx-sm'), 1)); };
+NX.homeCard=function(ph){
+  var h, big, sub='', btn='', lab='이번 주';
+  if(ph.k==='before'){ lab='다음 주차'; big=ph.next.n+'주 · '+esc(ph.next.title); sub='<span class="nx-muted">'+esc(mdw(wkDate(ph.next.n)))+'</span>';
+    btn=NX.btn('주차 보기','main','onclick="NX.go(\'weeks\')"','nx-full'); }
+  else if(ph.k==='skip'){ big='이번 주 수업 없음';
+    sub=ph.next? '<span class="nx-muted">다음 주차 · '+ph.next.n+'주 '+esc(mdw(wkDate(ph.next.n)))+'</span>' : '';
+    btn=NX.btn('주차 보기','sub','onclick="NX.go(\'weeks\')"','nx-full'); }
+  else if(ph.k==='end'){ lab=''; big='학기 종료';
+    btn=NX.btn('내 결과 보기','main','onclick="NX.go(\'results\')"','nx-full'); }
+  else{
+    var n=ph.n, d=ph.def, due=(NX.stuRaw().owes[n] && wDue(n))? ' · 마감 '+esc(dueLabel(n)) : '';
+    big=n+'주 · '+esc(d.title); sub=NX.wkBadge(n)+'<span class="nx-muted">'+esc(mdw(wkDate(n)))+due+'</span>';
+    btn=NX.btn('바로 가기','main','onclick="go(\'week\',{n:'+n+'})"','nx-full');
+  }
+  return NX.card('', (lab? '<span class="nx-muted">'+lab+'</span>' : '')+'<div class="nx-big" style="margin:'+'var(--nx-s1) 0 var(--nx-s2)">'+big+'</div>'+
+    (sub? '<div class="nx-row">'+sub+'</div><div class="nx-gap"></div>' : '<div class="nx-gap"></div>')+btn, 'focus');
+};
+NX.stuHome=function(){
+  if(!SESS.me) return NX.stuNone();
+  var ph=NX.phase(), n=NX.stuNums();
+  /* tab : 평가 주차의 탭 번호(1=팀간, 2=팀내) — 누르면 그 탭이 바로 열립니다 */
+  var to=function(wk,tab){ return 'onclick="'+(wk? (tab? 'NX.u4tab['+wk+']='+tab+';' : '')+'go(\'week\',{n:'+wk+'})' : 'NX.go(\'weeks\')')+'"'; };
+  return NX.homeCard(ph)+
+    '<div class="nx-stats">'+
+      NX.stat(n.inter+'팀','팀간 평가 남음',n.inter>0,to(n.interWk,1))+
+      NX.stat(n.intra+'명','팀내 평가 남음',n.intra>0,to(n.intraWk,2))+
+      NX.stat(n.owe+'건','낼 것 남은 주차',n.owe>0,to(0))+
+      NX.stat(n.res+'건','새로 공개된 결과',false,'onclick="NX.go(\'results\')"',n.res>0)+
+    '</div>';
+};
+
+/* ---- 주차 탭 ---- */
+NX.wkTile=function(n){
+  var d=wdef(n);
+  return '<button type="button" class="nx-tile" onclick="go(\'week\',{n:'+n+'})"><b>'+n+'주 '+esc(d.title)+'</b><span class="nx-muted">'+esc(mdw(wkDate(n)))+'</span>'+NX.wkBadge(n)+'</button>';
+};
+NX.weeks=function(){
+  if(!SESS.me) return NX.stuNone();
+  var ph=NX.phase(), raw=NX.stuRaw(), t=protoToday(), top=[], seen={}, past=[];
+  var add=function(n){ if(n && !seen[n] && wdef(n)){ seen[n]=1; top.push(n); } };
+  if(ph.k==='now') add(ph.n);                                                     /* 이번 주 */
+  WEEKDEF.forEach(function(d){ if(raw.owes[d.n]) add(d.n); });                    /* 낼 것이 남은 주차는 지난 주차여도 접지 않음 */
+  var nx=WEEKDEF.filter(function(d){ return dayDiff(t,d.date)>0; })[0]; if(nx) add(nx.n);   /* 다음 주차 */
+  if(ph.k==='end') add(WEEKDEF[WEEKDEF.length-1].n);
+  WEEKDEF.forEach(function(d){ if(!seen[d.n] && dayDiff(d.date,t)>0) past.push(d.n); });
+  top.sort(function(a,b){ return a-b; });                                          /* 타일은 주차 번호 순 */
+  var h='<h2 class="nx-pg">주차</h2>';
+  h+=NX.card('이번 주와 낼 것', top.length? '<div class="nx-tiles t4">'+top.map(NX.wkTile).join('')+'</div>' : NX.empty('inbox','지금 낼 것이 없습니다'));
+  if(past.length) h+='<div class="nx-card"><details class="nx-det"><summary>지난 주차 <span class="nx-muted">'+past.length+'</span></summary><div class="nx-mini">'+
+    past.map(function(n){ return NX.chip(n+'주',false,'aria-label="'+n+'주 '+esc(wdef(n).title)+'" onclick="go(\'week\',{n:'+n+'})"'); }).join('')+'</div></details></div>';
+  return h;
+};
+
+/* ---- 우리 팀 ---- */
+NX.kv=function(rows){ return '<div class="nx-tw"><table class="nx-tbl nx-kv">'+rows.map(function(r){ return '<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; }).join('')+'</table></div>'; };
+NX.team=function(){
+  var me=SESS.me; if(!me) return NX.stuNone();
+  var t=teamOf(me), a;
+  if(t){
+    a=NX.card(esc(t.no+'팀 「'+t.name+'」'),
+      NX.table('<th>이름</th><th>구분</th>', teamMembers(t.id).map(function(m){
+        return '<tr><td>'+esc(sn(m.st))+(m.st.id===me.id? ' '+'<span class="nx-bg now">나</span>' : '')+'</td><td>'+(t.createdBy===m.st.id? '만든 사람' : '팀원')+'</td></tr>'; }).join(''))+
+      (t.meaning? '<div class="nx-muted" style="margin-top:var(--nx-s2)">이름의 뜻 · '+esc(t.meaning)+'</div>' : ''));
+  }else{
+    a=NX.card('팀', teamPending(me.classId)
+      ? NX.empty('team','팀은 2주차에 정해집니다')
+      : NX.empty('team','아직 팀 없음','<span class="nx-muted">담당 교수님께 말씀해 주세요</span>'));
+  }
+  return '<h2 class="nx-pg">우리 팀</h2><div class="nx-grid2">'+a+
+    NX.card('내 정보', NX.kv([['이름',esc(sn(me))],['강좌',esc(me.classId)],['담당 교수',esc(classProf(me.classId))+' 교수님']])+
+      '<div class="nx-row" style="margin-top:var(--nx-s2)">'+NX.btn('앱 소개','txt','onclick="go(\'about\')"')+'</div>')+'</div>';
+};
+
+/* ---- 내 결과 — 결과 6가지를 여기 한 곳에서 봅니다. 본문은 옛 결과 카드 함수가 그대로 그립니다(공개 판정·점수 읽기 불변) ---- */
+NX.resSel=null;
+NX.RES={ r1:function(){ return stRoundResultCard(1,'r1'); }, r2:function(){ return stRoundResultCard(2,'r2'); },
+  mid:function(){ return stExamCard('mid','중간고사'); }, r3:function(){ return stRoundResultCard(3,'r3'); },
+  fin:function(){ return stExamCard('fin','기말고사'); }, result:function(){ return stFinalResult(); } };
+NX.resName=function(k){ return k==='result'? discLabel(k) : discLabel(k).replace(' 결과',''); };
+NX.resPick=function(k){ NX.resSel=k; render(); };
+NX.resGo=function(k){ NX.resSel=k; go('nxres'); };
+NX.resLine=function(key, label){
+  var on=discloseGet(SESS.me.classId, key);
+  return '<div class="card"><div class="nx-row"><b>'+esc(label)+'</b>'+NX.discBadge(on)+'<span class="nx-sp"></span>'+
+    NX.btn('내 결과 ▸','txt','onclick="NX.resGo(\''+key+'\')"')+'</div></div>';
+};
+NX.results=function(){
+  var me=SESS.me; if(!me) return NX.stuNone();
+  var keys=['r1','r2','mid','r3','fin','result'], seen=NX.seenGet(), ic={r1:'score',r2:'score',r3:'score',mid:'doc',fin:'doc',result:'star'};
+  var opened=keys.filter(function(k){ return discloseGet(me.classId,k); });
+  var sel=NX.resSel && keys.indexOf(NX.resSel)>=0? NX.resSel
+    : (opened.filter(function(k){ return seen.indexOf(k)<0; })[0] || opened[opened.length-1] || 'r1');
+  var tiles=keys.map(function(k){
+    var on=discloseGet(me.classId,k), b=on? (seen.indexOf(k)<0 && k!==sel? NX.badge('now','새로 공개') : NX.badge('ok','공개')) : NX.badge('wait','공개 전');
+    return '<button type="button" class="nx-tile'+(k===sel?' on':'')+'" aria-pressed="'+(k===sel)+'" onclick="NX.resPick(\''+k+'\')">'+NX.ico(ic[k])+'<b>'+esc(NX.resName(k))+'</b>'+b+'</button>';
+  }).join('');
+  if(discloseGet(me.classId,sel)) NX.seenAdd([sel]);
+  return '<h2 class="nx-pg">내 결과</h2><div class="nx-res"><div class="nx-tiles">'+tiles+'</div></div><div class="nx-w">'+NX.RES[sel]()+'</div>';
+};
+
+/* ---- 미리보기 전용: 예시 날짜 바꾸기 (빈 기간 3상태 확인용) ---- */
+NX.demoDay=function(k){
+  if(!(NX_ON && PREVIEW)) return;                                                 /* 이중 잠금: 미리보기가 아니면 아무것도 하지 않음 */
+  var f=WEEKDEF[0], l=WEEKDEF[WEEKDEF.length-1];
+  NX_TODAY={before:isoAdd(f.date,-14), skip:(WEEK_SKIP.length? isoAdd(WEEK_SKIP[0].date,2) : ''), end:isoAdd(l.date,14), wk4:wdef(4).date}[k] || '';
+  render();
+};
+
+/* ==========================================================================
+   새 화면 (U3) — 교수 기본: 홈 · 학생·팀 · 점수·공개 (문서·설정은 옛 화면으로 가는 타일)
+   --------------------------------------------------------------------------
+   ▸ NX_ON 이 켜졌고 [옛 화면으로]를 누르지 않았을 때만 쓰입니다. 옛 viewHome 은 그대로입니다.
+   ▸ 숫자는 옛 교수 화면이 세는 조건을 그대로 부릅니다(tuDone · presList · peSum · isAbsent ·
+     evalTargets · discloseGet). 점수 계산 · 공개(discToggle → discPublish) · 저장은 건드리지 않습니다.
+   ========================================================================== */
+/* 옛 화면 상태에서 새 화면 이름이 남아 있으면 같은 일을 하는 옛 화면으로 */
+NX.old=function(name,p){ VIEW={name:name, p:p||{}}; return name==='admin'? viewAdmin() : (name==='outputs'? viewOutputs() : viewHome()); };
+/* 수업한 주차(그 날짜가 오늘이거나 지난 주차) */
+NX.begun=function(n){ return dayDiff(wkDate(n), protoToday())>=0; };
+NX.teamsIn=function(cids){ return DB.get('teams', function(t){ return cids.indexOf(t.classId)>=0; }); };
+/* 팀간 평가 미제출 — 옛 「동료평가 제출 현황」(profPeerWatch)의 미제출자 판정과 같은 조건.
+   세는 강좌는 위쪽의 「내 강좌/전체」를 따릅니다(합동 주차도 같음) */
+NX.peerNot=function(d, cids){
+  return DB.get('students', function(s){ return cids.indexOf(s.classId)>=0 && s.active!==false; })
+    .filter(function(s){ return !isAbsent(s.id, d.round); })
+    .filter(function(s){
+      if(!s.teamId) return true;
+      var need=evalTargets(d, s).length, got={};
+      DB.get('peerTeam', function(p){ return p.round===d.round && p.evaluator===s.id; }).forEach(function(p){ got[p.teamId]=1; });
+      return !(need>0 && Object.keys(got).length>=need);
+    }).map(function(s){ return s.id; });
+};
+/* 교수 숫자 카드 네 개. 튜터링·평가는 (팀 × 주차) 합, 동료평가는 학생 수, 공개는 (강좌 × 항목) */
+NX.profNums=function(){
+  var cids=visibleClasses(), me=SESS.acc.id, k=NX.phase().k;
+  var r={tu:0, tuWk:0, tuLast:0, ev:0, evWk:0, evLast:0, peer:0, peerWk:0, res:0};
+  if(k==='before') return r;
+  var live=(k!=='end'), peerIds={};
+  var teams=NX.teamsIn(cids);
+  WEEKDEF.forEach(function(d){
+    if(!NX.begun(d.n)) return;
+    if(d.tutor){
+      r.tuLast=d.n;
+      var c=teams.filter(function(t){ return !tuDone(t.id, d.tutor); }).length;            /* 옛 튜터링 판의 「작성 n/m팀」 */
+      if(live && c){ r.tu+=c; r.tuWk=r.tuWk||d.n; }
+    }
+    if(d.kind==='eval'){
+      r.evLast=d.n;
+      var order=presList(d.n, presJoint(d.n)? null : myClass());                           /* 옛 교수평가 판의 「평가 n/m팀」 */
+      var m=order.filter(function(x){ return peSum(d.round, x.team.id, me)===null; }).length;
+      if(live && m){ r.ev+=m; r.evWk=r.evWk||d.n; }
+      if(live && wState(d.n)!=='닫힘'){
+        var no=NX.peerNot(d, cids);
+        no.forEach(function(id){ peerIds[id]=1; });
+        if(no.length) r.peerWk=r.peerWk||d.n;
+      }
+    }
+  });
+  r.peer=Object.keys(peerIds).length;
+  /* 이번 주가 평가 주차(닫힘 아님)면 이번 주만 셉니다 — 이번 주 카드의 배지와 같은 값 */
+  var ph=NX.phase();
+  if(ph.k==='now' && ph.def.kind==='eval' && wState(ph.n)!=='닫힘'){
+    var cur=NX.peerNot(ph.def, cids); r.peer=cur.length; r.peerWk=cur.length? ph.n : 0;
+  }
+  cids.forEach(function(cid){ DISC_KEYS.forEach(function(key){
+    if(NX.begun(NX.keyWk(key)) && !discloseGet(cid,key)) r.res++;                            /* 그 결과가 나오는 주차가 된 것만 */
+  }); });
+  return r;
+};
+/* 교수 주차 상태 배지 — 옛 profBadge 의 글을 그대로 쓰고 이모지만 떼어 선 아이콘 배지로 */
+NX.profWkBadge=function(n){
+  var b=profBadge(n), txt=String(b.t).replace(/^[^0-9A-Za-z\uAC00-\uD7A3]+/,'')
+    .replace(/(?:[\u2298\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?\s*/g,'');   /* 가운데 낀 것까지 */
+  var k=b.c==='amber'? 'todo' : (b.c==='green'? (txt.indexOf('전원')===0? 'ok' : 'now') : 'wait');
+  return NX.badge(k, esc(txt));
+};
+/* 이번 주 카드의 배지 — 열린 평가 주차는 아래 숫자 카드와 같은 판정(팀간·결석 제외)으로 셉니다. 아무도 안 들어온 때는 옛 「열림 0/n」 그대로 */
+NX.profCardBadge=function(n,d){
+  if(d.kind!=='eval' || wState(n)!=='열림' || !visibleClasses().some(loginStarted)) return NX.profWkBadge(n);
+  var m=NX.peerNot(d, visibleClasses()).length;
+  return m? NX.badge('todo','팀간 평가 미제출 '+m+'명') : NX.badge('ok','팀간 평가 전원 제출');
+};
+NX.profCard=function(ph){
+  var h, big, sub='', btn='', lab='이번 주';
+  if(ph.k==='before'){ lab='다음 주차'; big=ph.next.n+'주 · '+esc(ph.next.title); sub='<span class="nx-muted">'+esc(mdw(wkDate(ph.next.n)))+'</span>';
+    btn=NX.btn('주차 보기','main','onclick="go(\'week\',{n:'+ph.next.n+'})"','nx-full'); }
+  else if(ph.k==='skip'){ big='이번 주 수업 없음';
+    sub=ph.next? '<span class="nx-muted">다음 주차 · '+ph.next.n+'주 '+esc(mdw(wkDate(ph.next.n)))+'</span>' : '';
+    btn=ph.next? NX.btn('다음 주차 보기','sub','onclick="go(\'week\',{n:'+ph.next.n+'})"','nx-full') : ''; }
+  else if(ph.k==='end'){ lab=''; big='학기 종료';
+    btn=NX.btn('점수·공개 열기','main','onclick="NX.go(\'score\')"','nx-full'); }
+  else{
+    var n=ph.n, d=ph.def;
+    big=n+'주 · '+esc(d.title); sub=NX.profCardBadge(n,d)+'<span class="nx-muted">'+esc(mdw(wkDate(n)))+'</span>';
+    btn=NX.btn(d.kind==='eval'? '평가 화면 열기' : '바로 가기','main','onclick="go(\'week\',{n:'+n+'})"','nx-full');
+  }
+  return NX.card('', (lab? '<span class="nx-muted">'+lab+'</span>' : '')+'<div class="nx-big" style="margin:var(--nx-s1) 0 var(--nx-s2)">'+big+'</div>'+
+    (sub? '<div class="nx-row">'+sub+'</div><div class="nx-gap"></div>' : '<div class="nx-gap"></div>')+btn, 'focus');
+};
+/* 주차 이동줄: 이전 · 이번 · 다음 + 그 앞 지난 주차 둘 + 나머지는 접음(같은 주차는 한 번만) */
+NX.wkChip=function(n,label,on){ return NX.chip(label||(n+'주'), on, 'aria-label="'+n+'주 '+esc(wdef(n).title)+'" onclick="go(\'week\',{n:'+n+'})"'); };
+NX.fold=function(title,list){
+  if(!list.length) return '';
+  return '<details class="nx-det"><summary>'+title+' <span class="nx-muted">'+list[0]+(list.length>1? '~'+list[list.length-1] : '')+'주</span></summary><div class="nx-mini">'+
+    list.map(function(n){ return NX.wkChip(n); }).join('')+'</div></details>';
+};
+NX.weekBar=function(){
+  var cur=curWeek(), all=WEEKDEF.map(function(d){ return d.n; });
+  var prev=all.filter(function(n){ return n<cur; }), next=all.filter(function(n){ return n>cur; });
+  var past=prev.slice(0,-1), recent=past.slice(-2), old=past.slice(0,-2);
+  var h='<div class="nx-wrow">'+(prev.length? NX.wkChip(prev[prev.length-1],'‹ '+prev[prev.length-1]+'주') : '')+
+    NX.wkChip(cur,cur+'주',true)+(next.length? NX.wkChip(next[0],next[0]+'주 ›') : '')+'</div>';
+  if(recent.length) h+='<div class="nx-mini">'+recent.map(function(n){ return NX.wkChip(n); }).join('')+'</div>';
+  return h+NX.fold('이전 주차',old)+NX.fold('남은 주차',next.slice(1));
+};
+NX.warnLine=function(){
+  var warn=liveStudents([myClass()]).filter(function(s){ return stuWarn(s).length; });       /* 옛 홈 띠와 같은 조건(내 강좌) */
+  if(!warn.length) return '';
+  var hard=warn.some(function(s){ var w=stuWarn(s); return w.indexOf('중복 학번')>=0 || w.indexOf('팀 없음')>=0; });
+  return '<div class="nx-row" style="margin-top:var(--nx-s2)">'+NX.badge(hard?'todo':'wait','확인할 학생 '+warn.length+'명')+
+    NX.btn('명단 보기','txt','onclick="go(\'admin\',{p:\'students\'})"')+'</div>';
+};
+NX.profHome=function(){
+  var ph=NX.phase(), n=NX.profNums();
+  /* 4·8주 평가 미입력은 「전체」를 골라도 내 강좌 팀만 셉니다(옛 교수평가 판과 같음) */
+  var evLab='평가 미입력'+(SESS.scope==='all' && n.evLast? (presJoint(n.evLast)? ' · 4·8주는 내 강좌' : ' · 내 강좌') : '');
+  var wk=function(x){ return 'onclick="go(\'week\',{n:'+x+'})"'; };
+  var tile=function(ic,label,p){ return NX.tile(ic,label,'onclick="go(\'admin\',{p:\''+p+'\'})"'); };
+  return '<div class="nx-ph">'+NX.profCard(ph)+
+    '<div class="nx-stats">'+
+      NX.stat(n.tu+'건','튜터링 미작성',n.tu>0,wk(n.tuWk||n.tuLast||curWeek()))+
+      NX.stat(n.ev+'건',evLab,n.ev>0,wk(n.evWk||n.evLast||curWeek()))+
+      NX.stat(n.peer+'명','팀간 평가 미제출',n.peer>0,wk(n.peerWk||n.evLast||curWeek()))+
+      NX.stat(n.res+'건','공개 안 한 결과',n.res>0,'onclick="NX.go(\'score\')"')+
+    '</div><div class="nx-gap"></div><div class="nx-grid2">'+
+    NX.card('수업 운영','<div class="nx-tiles">'+tile('cal','주차 열기·닫기','weekstate')+tile('list','발표 순서','assign')+
+      tile('check','평가 기준','rubric')+tile('doc','설문 문항','survey')+
+      NX.tile('eye','학생 화면 미리보기','onclick="go(\'stupreview\',{n:curWeek()})"')+'</div>')+
+    NX.card('주차', NX.weekBar()+NX.warnLine())+
+    '</div><div class="nx-gap"></div>'+NX.btn('앱 소개','txt','onclick="go(\'about\')"')+'</div>';
+};
+
+/* ---- 화면 위 탭 : 학생·팀 / 점수·공개 / 주차 열기·닫기(슈퍼의 날짜 변경) ---- */
+NX.subTabs=function(){
+  var n=VIEW.name, p=(VIEW.p&&VIEW.p.p)||'';
+  var chips=function(list){ return '<div class="nx-tabs">'+list.map(function(x){ return NX.chip(x[0], x[1], 'onclick="'+x[2]+'"'+(x[1]?' aria-current="page"':'')); }).join('')+'</div>'; };
+  var adm=function(q){ return 'go(\'admin\',{p:\''+q+'\'})'; };
+  if(n==='admin' && ['students','teams','qr','roster'].indexOf(p)>=0)
+    return chips([['학생 명단',p==='students'||p==='roster',adm('students')],['팀',p==='teams',adm('teams')],['접속 QR',p==='qr',adm('qr')]])+
+      (p==='students' && isSuper()? '<div class="nx-row" style="margin-bottom:var(--nx-s3)">'+NX.btn('출석부 올리기','sub','onclick="'+adm('roster')+'"','nx-sm')+'</div>' : '');
+  if(n==='nxscore' || (n==='admin' && ['grade','final','dash'].indexOf(p)>=0))
+    return chips([['공개 현황',n==='nxscore','go(\'nxscore\')'],['팀 순위',p==='grade'||p==='final',adm('grade')],['제출률',p==='dash',adm('dash')]]);
+  if(n==='admin' && isSuper() && (p==='weekstate'||p==='weekmaster'))
+    return chips([['열기·닫기',p==='weekstate',adm('weekstate')],['날짜 변경',p==='weekmaster',adm('weekmaster')]]);
+  return '';
+};
+
+/* ---- 점수·공개 「공개 현황」 — 단추는 옛 공개 카드의 것(discToggle · discRepublish · examGo)을 그대로 부릅니다 ---- */
+NX.discBadge=function(on){ return NX.badge(on?'ok':'wait', on?'공개':'공개 전'); };
+NX.score=function(){
+  var cids=visibleClasses();
+  var h='<div class="'+(cids.length>1?'nx-score3':'')+'">';
+  cids.forEach(function(cid){
+    var lines=DISC_KEYS.map(function(k){
+      var on=discloseGet(cid,k), wk=NX.keyWk(k), ed=canEdit(cid), sub='';
+      if(on && discRemote() && pubAtOf(cid,k)) sub='마지막 반영 '+esc(pubAtOf(cid,k));
+      if(k==='result'){ var ss=liveStudents([cid]);
+        sub='점수 다 찬 학생 '+ss.filter(function(s){ return !studentScore(s).missing.length; }).length+'/'+ss.length+'명'+(sub? ' · '+sub : ''); }
+      return '<div class="nx-sline"><b>'+esc(discLabel(k).replace(' 결과',''))+(k==='result'?' 결과':'')+'</b>'+NX.discBadge(on)+
+        NX.btn(wk+'주','txt','onclick="go(\'week\',{n:'+wk+'})" aria-label="'+wk+'주 화면"')+
+        (ed? (on && discRemote()? NX.btn('다시 반영','sub','onclick="discRepublish(\''+cid+'\',\''+k+'\')" aria-label="최신 점수로 다시 반영"','nx-sm') : '')+
+             NX.btn(on?'닫기':'공개하기', on?'sub':'main','onclick="'+(on?'discToggle':'NX.pubAsk')+'(\''+cid+'\',\''+k+'\''+(on?',false':'')+')"','nx-sm') : '')+
+        (sub? '<span class="nx-sub-t">'+sub+'</span>' : '')+'</div>';
+    }).join('');
+    h+=NX.card(esc(clsFull(cid)), '<div class="nx-score">'+lines+'</div>'+(canEdit(cid)? '' : '<div class="nx-muted">'+roLabel(cid)+'</div>'));
+  });
+  h+='</div>';
+  return h+NX.card('공개 전에',
+    '<div class="nx-muted">공개하는 순간의 결과가 학생 화면에 복사됩니다. 점수를 고친 뒤에는 [다시 반영]을 누르세요. 최종 결과는 [최종 점수 계산]에서 점수가 다 찬 뒤에 공개해 주세요.</div>'+
+    '<div class="nx-row" style="margin-top:var(--nx-s2)">'+NX.btn('최종 점수 계산','sub','onclick="go(\'admin\',{p:\'final\'})"','nx-sm')+'</div>');
+};
+/* 학생에게 공개하기 전에 한 번 확인 — 취소하면 아무것도 부르지 않습니다 */
+NX.pubAsk=function(cid, k){
+  APP.confirm(clsFull(cid)+' 「'+discLabel(k)+'」 — 학생에게 공개할까요?', function(){ discToggle(cid, k, true); }, '공개하기');
+};
+/* 옛 주차 화면의 공개 카드 자리 — 한 줄 연결 */
+NX.discLine=function(key, label){
+  return '<div class="card"><h3>'+esc(label)+' <span class="muted">— 학생 공개</span></h3>'+
+    '<div class="nx-row">'+visibleClasses().map(function(cid){ var on=discloseGet(cid,key);
+      return '<span class="nx-muted">'+esc(cid)+'</span>'+NX.discBadge(on); }).join('')+
+    '<span class="nx-sp"></span>'+NX.btn('공개 설정 ▸','txt','onclick="NX.go(\'score\')"')+'</div></div>';
+};
+
+/* ---- 문서 · 설정 (본문은 U7 · U8) — 옛 교수 홈에 있던 입구를 잃지 않게 타일로 ---- */
+NX.docs=function(){
+  return '<h2 class="nx-pg">문서</h2>'+NX.card('', '<div class="nx-tiles t4">'+
+      NX.tile('doc','출력물','onclick="go(\'outputs\')"')+
+      NX.tile('list','주차별 활동기록','onclick="alGo(\'all\')"')+
+      NX.tile('edit','튜터링 일지','onclick="tlOpen(1)"')+
+      NX.tile('score','설문 결과','onclick="svrGo(myClass())"')+
+      NX.tile('down','원자료','onclick="go(\'admin\',{p:\'down\'})"')+'</div>')+
+    (typeof ibFormCard==='function'? ibFormCard(true) : '');
+};
+NX.settings=function(){
+  var tile=function(ic,label,p){ return NX.tile(ic,label,'onclick="go(\'admin\',{p:\''+p+'\'})"'); };
+  return '<h2 class="nx-pg">설정</h2>'+NX.card('', '<div class="nx-tiles t4">'+
+    tile('user','교수 계정','profacc')+tile('clock','변경 기록','audit')+tile('gear','운영 설정','settings')+
+    ((IS_DEPLOY && !(typeof PREVIEW!=='undefined'&&PREVIEW))? '' : tile('inbox','예시 데이터','demo'))+      /* 옛 홈과 같은 조건 */
+    (IS_DEPLOY? '' : tile('check','자체 점검','check'))+'</div>');
+};
+
+/* ==========================================================================
+   새 화면 (U4) — 작성·제출형(3·12주) · 팀·주제형(2·5주)
+   --------------------------------------------------------------------------
+   ▸ 주차 화면은 옛 함수가 그대로 그립니다. 여기서는 그린 「뒤」에 자리와 모양만 바꿉니다.
+   ▸ 입력칸 id · onclick · 저장 함수 · 권한 판정은 손대지 않습니다(옮기기만 합니다).
+   ▸ NX_ON=false 이거나 교수의 「옛 화면」에서는 아무것도 하지 않습니다.
+   ========================================================================== */
+NX.w4Is=function(n){ var d=wdef(n); return !!d && (d.kind==='team'||d.kind==='research'||d.kind==='finaltopic'||n===WK_TRIP); };
+NX.u4tab={};
+/* 화면이 붙인 그림 글자(맨 앞 것만). 학생이 쓴 글이 들어가는 칸에는 쓰지 않습니다 */
+NX.EMO=/^(\s*)(?:(?:[\u2298\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?\s*)+/;
+NX.deEmo=function(el){
+  var t=el && el.firstChild; while(t && t.nodeType===3 && !t.nodeValue) t=t.nextSibling;
+  if(t && t.nodeType===3 && NX.EMO.test(t.nodeValue)) t.nodeValue=t.nodeValue.replace(NX.EMO,'$1');
+};
+NX.all=function(root, sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); };
+NX.el=function(html){ var d=document.createElement('div'); d.innerHTML=html; return d.firstChild; };
+
+/* 주차 머리 카드 */
+NX.w4Head=function(body,n){
+  var h2=body.querySelector('.card>h2'); if(!h2) return;
+  var d=wdef(n), card=h2.parentNode, note=card.querySelector('.note');
+  var badge=isProf()? NX.profWkBadge(n) : (SESS.me? NX.wkBadge(n) : '');
+  var el=NX.el('<div class="nx-card focus nx-whead"><span class="nx-muted">'+n+'주 · '+esc(mdw(d.date))+' 10:00~13:00</span>'+
+    '<h2 class="nx-pg">'+esc(d.full)+'</h2><div class="nx-row">'+badge+
+    (wDue(n)? '<span class="nx-muted">마감 '+esc(wDue(n))+'</span>' : '')+'</div></div>');
+  if(note){ note.classList.add('nx-wnote'); el.appendChild(note); }
+  card.parentNode.replaceChild(el, card);
+};
+/* 교수 주차 화면 : 긴 카드 두 장을 탭으로. 카드는 옮기기만 합니다 */
+NX.TABS={ team:[['팀 현황','팀 현황'],['가주제','가주제 열람']],
+  research:[['제출 현황','팀별 제출 격자'],['튜터링 기록','교수 튜터링']],
+  finaltopic:[['주제 승인','최종 주제 승인'],['튜터링 기록','교수 튜터링']],
+  trip:[['견학 의견','현장견학 일지'],['안내문','안내문 입력']] };
+NX.w4Tabs=function(body,n){
+  var set=NX.TABS[n===WK_TRIP? 'trip' : wdef(n).kind]; if(!set) return;
+  var groups=[], cur=-1, first=null, found=0;
+  Array.prototype.slice.call(body.children).forEach(function(c){
+    var h=c.classList.contains('card') && c.querySelector(':scope>h3'), title=h? h.textContent : '';
+    if(c.classList.contains('pager') || title.indexOf('학생 공개')>=0 || (c.querySelector && c.querySelector(':scope>h3>.muted') && title.indexOf('학생 공개')>=0)){ cur=-1; return; }
+    var i=-1; set.forEach(function(x,k){ if(title.indexOf(x[1])===0) i=k; });
+    if(i>=0){ cur=i; found++; if(!first) first=c; }
+    if(cur>=0) (groups[cur]=groups[cur]||[]).push(c);
+  });
+  if(found<2) return;
+  var on=NX.u4tab[n]||0, mark=document.createComment('w4');
+  body.insertBefore(mark, first);
+  var bar=NX.el('<div class="nx-tabs" role="tablist">'+set.map(function(x,i){
+    return NX.chip(x[0], i===on, 'role="tab" aria-selected="'+(i===on)+'" onclick="NX.u4Pick('+n+','+i+')"'); }).join('')+'</div>');
+  body.insertBefore(bar, mark);
+  set.forEach(function(x,i){
+    var p=document.createElement('div'); p.className='nx-pane'+(i===on?' on':''); p.setAttribute('data-g','w4'); p.setAttribute('data-t',i);
+    (groups[i]||[]).forEach(function(c){ p.appendChild(c); });
+    body.insertBefore(p, mark);
+  });
+  body.removeChild(mark);
+};
+NX.u4Pick=function(n,i){
+  NX.u4tab[n]=i;
+  NX.all(document,'#app .nx-pane[data-g="w4"]').forEach(function(p){ p.classList.toggle('on', +p.getAttribute('data-t')===i); });
+  NX.all(document,'#app .nx-w>.nx-tabs>.nx-chip').forEach(function(b,k){ b.classList.toggle('on', k===i); b.setAttribute('aria-selected', k===i); });
+};
+/* 입력칸 두 칸 배치 · 저장 줄 */
+NX.pair=function(root, ids){
+  var els=ids.map(function(id){ return root.querySelector('[id="'+id+'"]'); }).filter(Boolean);
+  if(els.length<2) return;
+  var grid=document.createElement('div'); grid.className='nx-fg';
+  var lab0=els[0].previousElementSibling; if(!lab0) return;
+  lab0.parentNode.insertBefore(grid, lab0);
+  els.forEach(function(e){ var cell=document.createElement('div'), lab=e.previousElementSibling; cell.appendChild(lab); cell.appendChild(e); grid.appendChild(cell); });
+};
+NX.SAVE=['subDo(','saveFinal(','saveStoryboard(','saveTutor(','saveExcursion(','topicSaveEdit(','topicAdd(','teamMake(','teamSaveEdit(','teamNameSave(','researchPickSave('];
+NX.w4Forms=function(body){
+  NX.pair(body, ['sb_back','sb_need','sb_how','sb_refs']);
+  NX.all(body,'textarea[id^="tu_t_"]').forEach(function(t){ var id=t.id.slice(5); NX.pair(body, ['tu_t_'+id,'tu_f_'+id]); });
+  NX.all(body,'button[onclick]').forEach(function(b){
+    var oc=b.getAttribute('onclick');
+    if(NX.SAVE.some(function(k){ return oc.indexOf(k)===0; }) && b.parentNode.classList.contains('btnrow')) b.parentNode.classList.add('nx-savebar');
+  });
+};
+/* 설명 문장 줄이기 — 경고·오류·잠금 안내는 그대로 둡니다 */
+NX.DROP=['가주제를 자유롭게','세 개를 따로 냅니다','팀은 학생 한 명이','팀 구성(팀원 추가·삭제·새 팀)은','전체 보기 — 3개 강좌','가주제 3개 중 하나를 고르거나'];
+/* 지우지 않고 한 줄로 줄이는 안내 : [앞머리, 새 글] */
+NX.SHORT=[['팀마다 [튜터링 입력]','<b>[저장]</b>해야 일지에 들어갑니다'],['팀을 모두 쓰셨습니다','<b>[저장]</b>해야 일지에 들어갑니다'],
+  ['우리 팀 1~2분 광고의','팀원 모두 함께 씁니다']];
+NX.w4Text=function(body){
+  /* 🔴 .muted 에는 학생이 쓴 글(가주제 설명·사유·참고 자료)이 담기므로 그림 글자를 일괄로 지우지 않습니다.
+     안내문 제목(교수가 쓴 글)도 그대로 둡니다 */
+  NX.all(body,'.btn,.bg,h3,label.f,.chk>span,.gt,summary,.note>b').forEach(function(x){
+    if(x.nodeName==='H3' && DB.one('weekNotice', function(w){ return w.title===x.textContent; })) return;
+    NX.deEmo(x); });
+  NX.all(body,'.note.a,.note.r').forEach(NX.deEmo);
+  NX.all(body,'p.muted').forEach(function(x){ if(x.textContent.indexOf('\u2298 표시된 ')===0) NX.deEmo(x); });
+  /* 화면이 붙인 정해진 문장 안의 그림 글자 */
+  NX.all(body,'div.muted').forEach(function(x){ Array.prototype.slice.call(x.childNodes).forEach(function(c){
+    var k='\uD83D\uDCBE 임시저장은 이 기기에만 남습니다';
+    if(c.nodeType===3 && c.nodeValue.indexOf(k)>=0) c.nodeValue=c.nodeValue.split(k).join(k.slice(3)); }); });
+  NX.all(body,'.note').forEach(function(x){ var f=x.firstChild; if(f && f.nodeType===3 && f.nextSibling && f.nextSibling.nodeName==='B') NX.deEmo(x); });
+  NX.all(body,'.note,p.muted').forEach(function(x){
+    if(x.classList.contains('r') || x.classList.contains('a') || x.querySelector('button,input')) return;
+    if(x.previousElementSibling && x.previousElementSibling.nodeName==='B') return;      /* 「참고한 자료」처럼 학생 글 자리 */
+    var t=x.textContent.replace(NX.EMO,'$1').trim().replace(/^\d+(?=팀을 모두)/,'');
+    var sh=NX.SHORT.filter(function(k){ return t.indexOf(k[0])===0; })[0];
+    if(sh){ x.innerHTML=sh[1]; return; }
+    if(NX.DROP.some(function(k){ return t.indexOf(k)===0; })) x.parentNode.removeChild(x);
+  });
+  NX.all(body,'.note').forEach(function(x){
+    if(x.textContent.trim().indexOf('팀이 낸 조사 자료는 아래')!==0) return;
+    x.parentNode.replaceChild(NX.el('<div>'+NX.btn('조사 자료 보기 ▸','txt','onclick="NX.u4Pick('+VIEW.p.n+',1)"')+'</div>'), x);
+  });
+  NX.all(body,'p.muted').forEach(function(x){
+    if(x.previousElementSibling && x.previousElementSibling.nodeName==='B') return;
+    var t=x.textContent.trim();
+    if(t.indexOf('※ 임시 저장')===0) x.textContent='임시 저장은 빈칸 가능 · 제출은 필수 3칸';
+  });
+  /* 튜터링 기록은 교수만 보는 기록입니다 — 학생이 보는 것처럼 읽히는 글을 뺍니다 */
+  NX.all(body,'label.f .lim').forEach(function(x){ if(x.textContent.indexOf('학생이')>=0) x.textContent=x.textContent.split(' — ')[0]; });
+  /* 입력 중에 글을 다시 쓰는 작은 표시(저장됨 시각)에도 같은 규칙 */
+  NX.all(body,'#finDraftMark,#sbDraftMark,[id^="tuAt_"]').forEach(function(x){
+    NX.deEmo(x); new MutationObserver(function(){ NX.deEmo(x); }).observe(x, {childList:true, characterData:true, subtree:true}); });
+};
+/* 색·그림 글자 표시 → 선 아이콘 배지 */
+NX.MARK={'\u2705':['ok','완료'],'\uD83D\uDCBE':['now','임시'],'\u2B1B':['wait','미제출'],'\u2B1C':['wait','아직']};
+NX.w4Marks=function(body, noTbl){
+  NX.all(body,'.bg').forEach(function(b){
+    var k=b.classList.contains('green')? 'ok' : (b.classList.contains('red')? 'todo' : (b.classList.contains('amber')? 'now' : ''));
+    b.className='nx-bg'+(k? ' '+k : '');
+    b.insertAdjacentHTML('afterbegin', NX.ico({ok:'ok',todo:'alert',now:'clock'}[k]||'inbox', true));
+  });
+  NX.all(body,'td.c').forEach(function(td){
+    var m=NX.MARK[td.textContent.trim()]; if(m && !td.children.length) td.innerHTML=NX.badge(m[0], m[1]); });
+  NX.all(body,'p.muted').forEach(function(x){
+    if(x.textContent.indexOf('\u2705 제출 · \uD83D\uDCBE 임시저장(')!==0 || (x.previousElementSibling && x.previousElementSibling.nodeName==='B')) return;
+    x.innerHTML='<span class="nx-bg wait">— 가주제 없음</span> <span class="nx-bg wait">· 조사 3개 미선택</span>'; });
+  if(!noTbl) NX.all(body,'.scroll>table').forEach(function(t){ t.classList.add('nx-tbl'); t.parentNode.classList.add('nx-tw'); });
+};
+NX.w4=function(){
+  if(!NX_ON || VIEW.name!=='week' || !NX.framed()) return;
+  var n=VIEW.p.n, body=document.querySelector('#app .nx-body'); if(!body || !NX.w4Is(n)) return;
+  body.classList.add('nx-w');
+  NX.w4Head(body,n);
+  NX.w4Forms(body);
+  NX.w4Text(body);      /* 배지 아이콘을 넣기 전에 — 맨 앞 글자를 먼저 다듬습니다 */
+  NX.w4Marks(body);
+  if(isProf()) NX.w4Tabs(body,n);
+};
+
+/* ==========================================================================
+   새 화면 (U5~U8) — 나머지 주차 · 평가 주차 · 문서·출력 · 수업 운영·설정
+   --------------------------------------------------------------------------
+   ▸ U4와 같은 방식: 화면은 옛 함수가 그리고, 여기서는 자리와 모양만 바꿉니다.
+   ▸ 입력칸 · onclick · 저장 · 점수 · 공개 함수는 손대지 않고, 안내·확인 문구는 지우지 않습니다.
+   ▸ 학생·교수가 쓴 글은 가공하지 않습니다(그림 글자 정리는 단추·배지·화면 제목에만).
+   ========================================================================== */
+/* 탭: [이름, [카드 제목의 앞머리…]] — 맞는 카드가 두 가지 이상일 때만 탭이 됩니다 */
+NX.tabSpec=function(n){
+  var d=wdef(n);
+  if(d.kind==='eval') return isProf()?
+    [['발표 순서',['발표 순서']],['점수 입력',['교수평가 입력']],['결석',['결석']],['동료평가 제출',['동료평가 제출']]] :
+    [['발표 순서',['[1]']],['팀간 평가',['[2]']],['팀내 평가',['[3]']]];
+  if(!isProf()) return null;
+  if(d.kind==='notice'||d.kind==='final') return [['안내문',['안내문 입력']],['설문',['중간설문','최종설문']],['시험 점수',['중간고사','기말고사']]];
+  if(d.tutor || n===WK_PREP) return [['튜터링 기록',['교수 튜터링']],['아이디어 보드',['아이디어 보드']],['완주 확인',['튜터링 ']]];
+  return null;
+};
+NX.tabsBy=function(body,n){
+  var set=NX.tabSpec(n); if(!set) return;
+  var groups=[], cur=-1, mark=null, used=[];
+  Array.prototype.slice.call(body.children).forEach(function(c){
+    var h=c.classList.contains('card') && c.querySelector(':scope>h3'), title=h? h.textContent.replace(NX.EMO,'').trim() : '';
+    if(c.classList.contains('pager') || title.indexOf('학생 공개')>=0){ cur=-1; return; }
+    var i=-1; if(h) set.forEach(function(x,k){ if(i<0 && x[1].some(function(p){ return title.indexOf(p)===0; })) i=k; });
+    if(i>=0){ cur=i; if(used.indexOf(i)<0) used.push(i); if(!mark){ mark=document.createComment('w5'); body.insertBefore(mark, c); } }
+    if(cur>=0) (groups[cur]=groups[cur]||[]).push(c);
+  });
+  if(used.length<2){ if(mark) body.removeChild(mark); return; }
+  used.sort();
+  var on=used.indexOf(NX.u4tab[n])>=0? NX.u4tab[n] : used[0];
+  var bar=NX.el('<div class="nx-tabs" role="tablist">'+used.map(function(i){
+    return NX.chip(set[i][0], i===on, 'role="tab" aria-selected="'+(i===on)+'" data-t="'+i+'" onclick="NX.w5Pick('+n+','+i+')"'); }).join('')+'</div>');
+  body.insertBefore(bar, mark);
+  used.forEach(function(i){
+    var p=document.createElement('div'); p.className='nx-pane'+(i===on?' on':''); p.setAttribute('data-g','w4'); p.setAttribute('data-t',i);
+    groups[i].forEach(function(c){ p.appendChild(c); });
+    body.insertBefore(p, mark);
+  });
+  body.removeChild(mark);
+};
+NX.w5Pick=function(n,i){
+  NX.u4tab[n]=i;
+  NX.all(document,'#app .nx-pane[data-g="w4"]').forEach(function(p){ p.classList.toggle('on', +p.getAttribute('data-t')===i); });
+  NX.all(document,'#app .nx-w>.nx-tabs>.nx-chip').forEach(function(b){ var me=+b.getAttribute('data-t')===i; b.classList.toggle('on', me); b.setAttribute('aria-selected', me); });
+};
+/* 그림 글자 정리 — 단추·배지·화면 제목만. 사람이 쓴 글로 시작하는 제목은 그대로 둡니다 */
+NX.tidy=function(body){
+  var mine=[];
+  DB.get('weekNotice').forEach(function(w){ if(w.title) mine.push(w.title); });
+  DB.get('topics').forEach(function(t){ if(t.title) mine.push(t.title); });
+  NX.all(body,'.btn,.bg,h2,h3,label.f,summary,.note>b').forEach(function(x){
+    if(/^H[23]$/.test(x.nodeName) && mine.some(function(t){ return x.textContent.indexOf(t)===0; })) return;
+    NX.deEmo(x); });
+};
+/* 설문: 문항 카드를 넓은 화면에서 2칸으로, 필수 문항 진행 막대 */
+NX.survey=function(body){
+  var card=body.querySelector('#svCard'); if(!card) return;
+  var qs=NX.all(card,':scope>.igroup');
+  if(qs.length>1){
+    var grid=document.createElement('div'); grid.className='nx-qg'; card.insertBefore(grid, qs[0]);
+    qs.forEach(function(q){ grid.appendChild(q); });
+  }
+  NX.all(card,'.bg,.nx-bg').some(function(b){
+    var m=/필수 문항 (\d+)\/(\d+)/.exec(b.textContent); if(!m || !+m[2]) return false;
+    b.parentNode.parentNode.insertBefore(NX.el('<div class="nx-bar" role="presentation"><i style="width:'+Math.round(100*m[1]/m[2])+'%"></i></div>'), b.parentNode.nextSibling);
+    return true;
+  });
+};
+/* 관리·출력 화면 : 같은 모양의 작은 카드가 줄지어 서면 나란히 */
+NX.cardGrid=function(body){
+  var run=[];
+  var flush=function(){
+    if(run.length>1){ var g=document.createElement('div'); g.className='nx-cards'; body.insertBefore(g, run[0]); run.forEach(function(c){ g.appendChild(c); }); }
+    run=[];
+  };
+  Array.prototype.slice.call(body.children).forEach(function(c){
+    if(c.classList.contains('card') && !c.querySelector('table,textarea') && c.querySelector(':scope>h3')) run.push(c); else flush();
+  });
+  flush();
+};
+NX.ADM=['admin','outputs','svreport'];
+/* 6·7·10·11주 학생 화면의 바로 가기 — 이미 있는 화면으로 가는 것만 놓습니다(새 자료·기능 없음) */
+NX.scrollId=function(id){
+  var e=document.getElementById(id); if(!e) return;
+  var still=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  e.scrollIntoView({behavior:still? 'auto' : 'smooth', block:'start'});
+};
+NX.toIb=function(){
+  if(VIEW.name!=='week' || VIEW.p.n!==IB_WEEK) go('week',{n:IB_WEEK});
+  NX.scrollId('ibCard');
+};
+NX.stuTiles=function(body,n){
+  var d=wdef(n), head=body.querySelector('.nx-whead');
+  if(isProf() || !SESS.me || !head || !d || !noInputWeek(d) || !NX.weekShown(n)) return;
+  var t=[], tile=function(name,sub,oc){ t.push('<button type="button" class="nx-tile" onclick="'+oc+'"><b>'+name+'</b><span class="nx-muted">'+sub+'</span></button>'); };
+  var v=wkOf(function(x){ return x.kind==='video'; });
+  if(d.boost && v && NX.weekShown(v)) tile('영상 보강', v+'주 광고영상 안내 보기', 'go(\'week\',{n:'+v+'})');
+  if(typeof ibOn==='function' && ibOn() && (n===IB_WEEK || n===WK_PREP) && NX.weekShown(IB_WEEK) && teamOf(SESS.me))
+    tile('아이디어 보드', n===IB_WEEK? '우리 팀 초안으로 이동' : IB_WEEK+'주 우리 팀 초안 보기', 'NX.toIb()');
+  if(t.length) head.parentNode.insertBefore(NX.el('<div class="nx-tiles nx-wtiles">'+t.join('')+'</div>'), head.nextSibling);
+};
+NX.deco=function(){
+  if(!NX_ON || !NX.framed()) return;
+  var body=document.querySelector('#app .nx-body'); if(!body) return;
+  if(VIEW.name==='week'){
+    var n=VIEW.p.n, d=wdef(n); if(!d || NX.w4Is(n)) return;
+    body.classList.add('nx-w');
+    NX.w4Head(body,n);
+    /* 11주차 : 아이디어 보드 양식 카드(10주차에 있던 것과 같은 것)를 학생에게도 */
+    if(n===WK_PREP && !isProf() && SESS.me && typeof ibFormCard==='function' && !body.querySelector('#ibFormCard') && wState(n)!=='닫힘'){
+      var f=ibFormCard(true), pg=body.querySelector(':scope>.pager');
+      if(f) body.insertBefore(NX.el(f), pg);
+    }
+    NX.tidy(body);
+    NX.survey(body);
+    NX.w4Marks(body, true);
+    NX.tabsBy(body,n);
+    NX.stuTiles(body,n);
+  }else if(isProf() && NX.ADM.indexOf(VIEW.name)>=0){
+    body.classList.add('nx-w','nx-adm');
+    NX.tidy(body);
+    NX.w4Marks(body, true);
+    if(VIEW.name==='admin' && VIEW.p.p==='weekstate') NX.all(body,'.scroll>table').forEach(function(t){ t.classList.add('nx-wst'); });
+    if(VIEW.name!=='svreport') NX.cardGrid(body);      /* 설문 결과의 도표 카드는 한 줄 폭이 필요합니다 */
+  }
+};
+
 function render(){
   var h='';
   scCacheClear();                                /* 🧮 19차 — 그릴 때마다 새로 셉니다 */
   try{
-    if(!SESS.acc && VIEW.name!=='about') VIEW.name='login';   /* ⛔ 로그인 말고는 들어갈 문이 없습니다 (앱 소개는 로그인 전에도 열립니다) */
+    if(!SESS.acc && VIEW.name!=='about' && !(NX_ON && PREVIEW && VIEW.name==='nxparts')) VIEW.name='login';   /* ⛔ 로그인 말고는 들어갈 문이 없습니다 (앱 소개는 로그인 전에도 열립니다) */
     switch(VIEW.name){
       case 'login':   h=viewLogin(); break;
       case 'about':   h=viewAbout(); break;   /* ℹ️ 앱 소개 (2026-08-30) — 로그인/DB 없이 그려짐 */
-      case 'home':    h=viewHome(); break;
+      case 'home':    h=(NX_ON && isProf() && !NX.legacy)? NX.profHome() : viewHome(); break;
       case 'week':    h=viewWeek(); break;
       case 'stupreview': h=viewStuPreview(); break;  /* 🔎 교수 전용 · 주차별 학생화면 미리보기(읽기전용) (2026-09-22) */
       case 'admin':   h=viewAdmin(); break;
@@ -18939,6 +20234,14 @@ function render(){
       case 'wplan':    h=viewWeeklyPlan(); break; /* 📄 주차별 계획 A4 1장 (R14) */
       case 'svone':    h=viewSurveyOne(); break;  /* 📄 설문 결과 A4 (사전·중간·최종) (R13) */
       case 'exlog':    h=viewExcursion(); break;  /* 🚌 현장견학 일지 A4 (R13) */
+      case 'nxsoon':   h=NX_ON? NX.soon() : viewHome(); break;                 /* 새 틀 안의 「준비 중」 (U1) */
+      case 'nxparts':  h=(NX_ON && PREVIEW)? NX.parts() : viewLogin(); break;  /* 화면 부품 모음 — 미리보기 전용 (U1) */
+      case 'nxweeks':  h=NX_ON? NX.weeks()   : viewHome(); break;              /* 학생 주차 탭 (U2) */
+      case 'nxres':    h=NX_ON? NX.results() : viewHome(); break;              /* 학생 내 결과 (U2 임시) */
+      case 'nxteam':   h=NX_ON? NX.team()    : viewHome(); break;              /* 학생 우리 팀 (U2) */
+      case 'nxscore':  h=!(NX_ON && isProf())? viewHome() : (NX.legacy? NX.old('admin',{p:'grade'}) : NX.score()); break;   /* 교수 점수·공개 (U3) */
+      case 'nxdocs':   h=!(NX_ON && isProf())? viewHome() : (NX.legacy? NX.old('outputs') : NX.docs()); break;              /* 교수 문서 (U3 · 본문은 U7) */
+      case 'nxset':    h=!(NX_ON && isProf())? viewHome() : (NX.legacy? NX.old('home') : (isSuper()? NX.settings() : NX.profHome())); break;   /* 설정 (U3 · 본문은 U8) */
       default:        h=viewLogin();
     }
   }catch(e){
@@ -18946,6 +20249,7 @@ function render(){
       '<button class="btn" onclick="go(\'home\')">홈으로</button> <button class="btn dan" onclick="APP.resetAll()">처음으로 되돌리기</button></div>';
     if(window.console) console.error(e);
   }
+  if(NX_ON) h = NX.wrap(h);                       /* 새 틀로 감쌉니다(감쌀 화면이 아니면 그대로) */
   /* 🧪 예시 데이터가 채워져 있으면 어느 화면에서든 알려 드립니다 —
      실제 학생 이름에 가짜 점수가 붙은 상태를 실제로 오해하시면 안 되므로 */
   if(DB.d && DB.d.__demo && VIEW.name!=='login' && !(typeof PREVIEW!=='undefined'&&PREVIEW))
@@ -18965,9 +20269,10 @@ function render(){
        '설계서: 교육\\PBL_app_screen_spec.md · 저장은 이 브라우저 안에만 됩니다</div>';
   /* 🖨 일지 화면일 때만 「인쇄하면 일지만 남기기」 규칙이 걸립니다 (12차) */
   /* 🖨 인쇄 화면일 때만 「인쇄하면 그 종이만 남기기」 규칙이 걸립니다 (12·14차) */
-  document.body.className = (VIEW.name==='tulog'||VIEW.name==='svprint'||VIEW.name==='score'||VIEW.name==='actlog'||VIEW.name==='reports'||VIEW.name==='svone'||VIEW.name==='exlog'||VIEW.name==='wplan') ? 'printsheet' : '';
+  document.body.className = (VIEW.name==='tulog'||VIEW.name==='svprint'||VIEW.name==='score'||VIEW.name==='actlog'||VIEW.name==='reports'||VIEW.name==='svone'||VIEW.name==='exlog'||VIEW.name==='wplan') ? 'printsheet' : (NX_ON? NX.cls() : '');
   $('app').innerHTML = h;
   if(typeof localModeBarSync==='function') localModeBarSync();   /* 🧷 로컬(이 기기에만 저장) 모드면 띠를 늘 보여 줍니다 */
+  if(NX_ON){ NX.syncTop(); NX.w4(); NX.deco(); }      /* U4~U8: 주차·관리·출력 화면의 자리·모양 */
 }
 
 /* ==========================================================================
@@ -19965,7 +21270,7 @@ window.__protoCheck = function(){
                  p2scr.indexOf('이 반의 중간설문은 꺼져 있습니다')<0 && p2scr.indexOf('wkSvSet(\'F2\','+W+',false)')>=0 &&
                  p2scr.indexOf('이 반 학생에게 중간설문이 보이고 있습니다')>=0 && p2scr.indexOf('미응답자 명단')>=0 &&
                  p2scr.split('중간설문 운영 현황')[1].split('설문 만들기로')[0].indexOf(esc(sn(S2)))<0 &&   /* 낸 학생은 미응답자에 없음 */
-                 p2scr.indexOf('공개하기를 눌러야 학생이 본인 점수를 봅니다')>=0 && p2scr.indexOf('저장하면 학생은 '+(W+1)+'주차')<0 &&
+                 p2scr.indexOf((NX_ON&&NX.framed()? '[공개하기]를 눌러야 학생이 「내 결과」에서 본인 점수를 봅니다' : '공개하기를 눌러야 학생이 본인 점수를 봅니다'))>=0 && p2scr.indexOf('저장하면 학생은 '+(W+1)+'주차')<0 &&
                  p2scr.indexOf('설문 만들기로')>=0 && profBadge(W).t.indexOf('설문 1/')>=0;
     ok('🗳 교수 '+W+'주차 — 중간설문 운영 현황 카드 · [켜기/끄기] · 꺼진 반 경고 띠 · 중간고사 안내 문구 사실대로', cardOk,
        '꺼진 반(F3): 경고 띠 + [켜기] · 켠 반(F2): [끄기] + 응답 수 + 미응답자 · 딱지 「'+profBadge(W).t+'」');
@@ -22071,6 +23376,95 @@ window.__protoCheck = function(){
     SESS.acc=keep.a; SESS.role=keep.r; SESS.me=keep.m; SESS.scope=keep.sc; VIEW=keep.v;
     for(var z2=1; z2<=WEEKDEF.length; z2++) delete previewOpen[z2];
   })();
+
+  /* ==== 새 화면 U2 (학생 기본) — 스위치 NX_ON 이 켜졌을 때만 ==== */
+  if(NX_ON){ (function(){
+    var sv={a:SESS.acc,r:SESS.role,m:SESS.me,sc:SESS.scope,v:VIEW}, svDay=NX_TODAY, svDisc=JSON.stringify(DB.d.settings.disclose||null), svTp=teamPending;
+    var stuTeam=DB.get('students', function(s){ return s.active!==false && s.teamId && s.lastLoginAt; });
+    var asStu=function(s){ SESS.acc=DB.one('accounts',s.accountId); SESS.role='student'; SESS.me=s; SESS.scope='mine'; };
+    var seenKeys=[];
+    try{
+      /* U2-1. 숫자 카드 ①② = 옛 평가 화면(stEval)이 보여 주는 「남은 팀」·「제출 x/y 명」과 같은 값 (학생 전원) */
+      NX_TODAY=wdef(WK_R1).date; var diffs=[], cmpN=0;
+      stuTeam.forEach(function(s){
+        asStu(s); evalLoaded=false; evalLoadedWho='';
+        PRES_WEEKS_ALL.forEach(function(n){
+          var d=wdef(n), e=NX.evalLeft(d), html=stEval(n,d), oi=0, oa=0;
+          if(wState(n)!=='닫힘'){
+            var m1=html.match(/남은 (\d+)팀/); oi=m1? Number(m1[1]) : 0;
+            var m2=html.match(/\[3\] 동료평가[\s\S]*?제출 (\d+)\/(\d+)/); oa=m2? Number(m2[2])-Number(m2[1]) : 0;
+          }
+          cmpN++; if(e.inter!==oi || e.intra!==oa) diffs.push(s.no+' '+n+'주 새 '+e.inter+'/'+e.intra+' 옛 '+oi+'/'+oa);
+        });
+      });
+      evalLoaded=false; evalLoadedWho=''; evalDraft={};
+      ok('U2 숫자 카드 ①팀간 ②팀내 남음 = 옛 평가 화면의 남은 수', diffs.length===0 && cmpN>0, '학생 '+stuTeam.length+'명 × 평가 주차 '+PRES_WEEKS_ALL.length+'개 = '+cmpN+'건 대조, 다른 것 '+diffs.length+'건 '+diffs.slice(0,3).join(' | '));
+
+      /* U2-2. ③ 낼 것 남은 주차 = 옛 홈 「이번 주 할 일」과 같은 판정 / ④ 새로 공개 = 공개됐고 열어 보지 않은 것 */
+      var bad3=[];
+      stuTeam.slice(0,40).forEach(function(s){
+        asStu(s); var raw=NX.stuRaw(), tb=todoBand(), hasOld=tb.indexOf('미제출')>=0;
+        if(hasOld!==(raw.owe>0)) bad3.push(s.no);
+      });
+      ok('U2 숫자 카드 ③ 낼 것 남은 주차 = 옛 홈 「이번 주 할 일」 판정', bad3.length===0, '학생 40명 대조, 다른 것 '+bad3.length+'명');
+      asStu(stuTeam[0]); var cid0=SESS.me.classId, ssn=NX.seenKey();
+      var was=localStorage.getItem(ssn); localStorage.removeItem(ssn);
+      var all0=DB.d.settings.disclose; DB.d.settings.disclose=null;
+      var n0=NX.stuRaw().res;
+      DB.d.settings.disclose={}; DB.d.settings.disclose[cid0]={r1:true,mid:true};
+      var n2=NX.stuRaw().res; NX.seenAdd(['r1','fin']); var n1=NX.stuRaw().res; NX.seenAdd(['mid']); var nz=NX.stuRaw().res;
+      DB.d.settings.disclose=all0; if(was===null) localStorage.removeItem(ssn); else localStorage.setItem(ssn,was);
+      ok('U2 숫자 카드 ④ 새로 공개된 결과 (공개 0→2건, 하나 열면 1, 모두 열면 0, 공개 안 된 것은 「봤다」로 안 침)', n0===0 && n2===2 && n1===1 && nz===0, '공개 0건→'+n0+' · 2건→'+n2+' · 1건 열어 봄→'+n1+' · 모두→'+nz);
+
+      /* U2-3. 0이면 회색, 1 이상이면 빨강 */
+      var bs=NX.stat('0팀','x',0,''), br=NX.stat('2팀','x',1,'');
+      ok('U2 숫자 카드 색 — 0은 회색, 1 이상은 빨강 강조', bs.indexOf('alert')<0 && br.indexOf('alert')>=0, '0건 alert 없음 · 2건 alert 있음');
+
+      /* U2-4. 주차 탭 — 지난 주차는 접고, 낼 것이 남은 주차는 접지 않음 */
+      NX_TODAY=wdef(WEEKDEF.length-1).date;
+      var kept=0, foldBad=[];
+      stuTeam.slice(0,20).forEach(function(s){
+        asStu(s); var raw=NX.stuRaw(), box=document.createElement('div'); box.innerHTML=NX.weeks();
+        var det=box.querySelector('details'), inDet=det? [].map.call(det.querySelectorAll('.nx-chip'), function(c){ return c.textContent; }) : [];
+        if(det && det.hasAttribute('open')) foldBad.push(s.no+' 펼쳐짐');
+        Object.keys(raw.owes).forEach(function(n){ if(inDet.indexOf(n+'주')>=0) foldBad.push(s.no+' '+n+'주 접힘'); });
+        if(inDet.length && inDet.every(function(t){ return /^\d+주$/.test(t); })) kept++;
+      });
+      ok('U2 주차 탭 — 지난 주차는 접어 「3주」 칩으로, 낼 것이 남은 주차는 접지 않음', foldBad.length===0 && kept>0, '학생 20명, 문제 '+foldBad.length+'건 '+foldBad.slice(0,3).join(' | ')+' · 접힌 칩이 「N주」 꼴인 화면 '+kept+'개');
+
+      /* U2-5. 우리 팀 — 팀 없음 두 가지를 구분 */
+      var noT=DB.one('students', function(s){ return s.active!==false && !s.teamId && !teamOf(s) && teamsMade(s.classId); });
+      var h1='', h2='';
+      if(noT){ asStu(noT); h1=NX.team(); teamPending=function(){ return true; }; h2=NX.team(); teamPending=svTp; }
+      ok('U2 우리 팀 — 「팀은 2주차에 정해집니다」와 「아직 팀 없음」을 구분', !!noT && h1.indexOf('아직 팀 없음')>=0 && h1.indexOf('2주차에 정해집니다')<0 && h2.indexOf('2주차에 정해집니다')>=0 && h2.indexOf('아직 팀 없음')<0 && NX.team().indexOf('나가기')<0, noT? '팀 없는 학생으로 두 상태를 각각 그려 확인, 화면에 「나가기」 없음' : '팀 없는 학생이 없어 확인하지 못함');
+
+      /* U2-6. 빈 기간 3상태 + 옛 홈 요소가 홈에 없음 */
+      asStu(stuTeam[0]); var res={};
+      NX_TODAY=isoAdd(WEEKDEF[0].date,-14); res.b=[NX.phase().k, NX.stuHome(), NX.stuNums()];
+      NX_TODAY=WEEK_SKIP.length? isoAdd(WEEK_SKIP[0].date,2) : ''; res.s=[NX.phase().k, NX.stuHome()];
+      NX_TODAY=isoAdd(WEEKDEF[WEEKDEF.length-1].date,14); res.e=[NX.phase().k, NX.stuHome(), NX.stuNums()];
+      ok('U2 빈 기간 홈 — 개강 전 「다음 주차」·숫자 0 / 수업 없는 주 / 학기 종료 「내 결과 보기」',
+         res.b[0]==='before' && res.b[1].indexOf('다음 주차')>=0 && res.b[2].inter+res.b[2].intra+res.b[2].owe===0 &&
+         (!WEEK_SKIP.length || (res.s[0]==='skip' && res.s[1].indexOf('이번 주 수업 없음')>=0 && res.s[1].indexOf('다음 주차')>=0)) &&
+         res.e[0]==='end' && res.e[1].indexOf('학기 종료')>=0 && res.e[1].indexOf('내 결과 보기')>=0 && res.e[2].owe===0,
+         '개강 전 '+res.b[0]+' · 수업 없는 주 '+res.s[0]+' · 학기 종료 '+res.e[0]);
+      NX_TODAY=wdef(WK_R1).date;
+      var hh=NX.stuHome();
+      ok('U2 학생 홈 — 이번 주 카드 1개 + 숫자 카드 4개, 옛 단추 목록·KOSAC 카드·주차 16칸 없음',
+         (hh.match(/class="nx-stat[ "]/g)||[]).length===4 && (hh.match(/class="nx-card focus"/g)||[]).length===1 && hh.indexOf('wgrid')<0 && hh.indexOf('KOSAC')<0 && hh.indexOf('class="btn')<0,
+         '숫자 카드 '+(hh.match(/class="nx-stat[ "]/g)||[]).length+'개 · 강조 카드 '+(hh.match(/class="nx-card focus"/g)||[]).length+'개');
+
+      /* U2-7. 새 로그인 — 구분·이름·번호·로그인·앱 소개, 한 줄 안내 */
+      var lg=NX.login(), keepRole=loginRole; loginRole='student'; lg=NX.login(); var lgP=(loginRole='prof', NX.login()); loginRole=keepRole;
+      ok('U2 로그인 — 학생/교수 구분 · 이름·학번(교수는 교번) · 로그인 · 앱 소개 · 한 줄 안내',
+         lg.indexOf('id="inName"')>=0 && lg.indexOf('id="inNum"')>=0 && lg.indexOf('학번')>=0 && lgP.indexOf('교번')>=0 && lg.indexOf('doLogin()')>=0 &&
+         lg.indexOf('앱 소개')>=0 && lg.indexOf('회원가입 없이 이름·학번으로 로그인')>=0 && lgP.indexOf('회원가입 없이')<0, '입력칸 id는 옛 로그인과 같음(inName·inNum)');
+    }finally{
+      teamPending=svTp; NX_TODAY=svDay; DB.d.settings.disclose=JSON.parse(svDisc);
+      SESS.acc=sv.a; SESS.role=sv.r; SESS.me=sv.m; SESS.scope=sv.sc; VIEW=sv.v; evalLoaded=false; evalLoadedWho=''; evalDraft={};
+      DB.get('students').forEach(function(s){ try{ localStorage.removeItem('bio_nx_seen_'+s.id); }catch(e){} });
+    }
+  })(); }
 
   /* 되돌리기 — 점검하려고 채운 예시 데이터는 도로 지웁니다 */
   SESS.acc=keep3.a; SESS.role=keep3.r; SESS.me=keep3.m; SESS.scope=save.sc;
